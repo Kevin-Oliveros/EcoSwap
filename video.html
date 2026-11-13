@@ -50,8 +50,11 @@
       <button id="btn-subs" onclick="toggleSubs()" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-600/30 transition">
         <i class="fa-solid fa-closed-captioning"></i> <span id="lbl-subs">Subtítulos: ON</span>
       </button>
-      <button id="btn-record" onclick="openExportModal()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-rose-600/25 transition">
-        <i class="fa-solid fa-download" id="rec-icon"></i> <span id="lbl-record">Exportar Video con Voces</span>
+      <a href="EcoSwap_Sustentacion_5min.mp4" download="EcoSwap_Sustentacion_5min.mp4" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-extrabold flex items-center gap-2 shadow-lg shadow-emerald-500/25 transition">
+        <i class="fa-solid fa-file-video"></i> Descargar .MP4 Directo (13 MB)
+      </a>
+      <button id="btn-record" onclick="openExportModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 border border-slate-700 transition">
+        <i class="fa-solid fa-circle-dot text-rose-400" id="rec-icon"></i> <span id="lbl-record">Grabar en Vivo</span>
       </button>
     </div>
   </header>
@@ -184,6 +187,7 @@
     </div>
   </div>
 
+<script src="mp4-muxer.min.js"></script>
 <script src="voices-data.js"></script>
 <script>
 /* ============================================================================
@@ -2088,8 +2092,53 @@ function stopExport() {
 initScriptList();
 document.getElementById('play-icon').className = 'fa-solid fa-pause';
 updateUI();
-initAudioEngine();
-requestAnimationFrame(tick);
+if (!window.location.search.includes('autorun_mp4=1')) {
+  initAudioEngine();
+  requestAnimationFrame(tick);
+}
+
+// Modo renderizador automático de MP4 en segundo plano (MJPEG stream -> FFmpeg libx264)
+if (window.location.search.includes('autorun_mp4=1')) {
+  isPlaying = false;
+  (async () => {
+    try {
+      const fps = 6;
+      const totalFrames = TOTAL_DURATION * fps;
+      let batch = [];
+      let batchSize = 0;
+
+      const flushBatch = async () => {
+        if (!batch.length) return;
+        const merged = new Uint8Array(batchSize);
+        let offset = 0;
+        for (const arr of batch) {
+          merged.set(arr, offset);
+          offset += arr.length;
+        }
+        await fetch('/append_v', { method: 'POST', body: merged });
+        batch = [];
+        batchSize = 0;
+      };
+
+      for (let f = 0; f < totalFrames; f++) {
+        const t = f / fps;
+        renderFrame(t);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const b64 = dataUrl.split(',')[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        batch.push(bytes);
+        batchSize += bytes.length;
+        if (batch.length >= 45) await flushBatch();
+      }
+      await flushBatch();
+      await fetch('/done_v', { method: 'POST' });
+    } catch (err) {
+      await fetch('/save_error?msg=' + encodeURIComponent(err.message));
+    }
+  })();
+}
 </script>
 </body>
 </html>
