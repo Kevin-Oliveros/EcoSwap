@@ -574,6 +574,7 @@ function render() {
       <nav class="p-3 space-y-1 flex-1 overflow-y-auto">${nav.map(link).join('')}</nav>
       <div class="p-3 border-t border-slate-100 space-y-1">
         <div class="flex items-center gap-3 p-2">${avatar(u)}<div class="min-w-0 flex-1"><div class="font-semibold text-sm truncate">${esc(u.name)}</div><div class="text-[11px] text-slate-500 truncate">${ROLES[u.role].n}</div></div></div>
+        <a href="video.html" class="nav-link text-sm text-sky-700 font-semibold bg-sky-50/70 hover:bg-sky-100"><i class="fa-solid fa-clapperboard w-5 text-sky-600"></i>Video Sustentación (5 min)</a>
         <button onclick="installPWA()" id="pwa-install-btn" class="nav-link text-sm text-emerald-700 font-semibold"><i class="fa-solid fa-mobile-screen-button w-5"></i>Instalar App</button>
         <button onclick="logout()" class="nav-link text-sm"><i class="fa-solid fa-right-from-bracket w-5"></i>Cerrar sesión</button>
         <button onclick="resetDemo()" class="nav-link text-xs text-slate-400"><i class="fa-solid fa-rotate-left w-5"></i>Restaurar datos base</button>
@@ -625,9 +626,14 @@ function loginView() {
           <li><i class="fa-solid fa-warehouse text-emerald-600 w-6"></i>Eco-Hubs: triage, borrado seguro y tóxicos</li>
           <li><i class="fa-solid fa-cube text-emerald-600 w-6"></i>Repuestos con impresión 3D</li>
         </ul>
-        <div class="mt-6 flex items-center justify-between">
-          <p class="text-[11px] text-slate-400">Ingeniería de Sistemas + Ingeniería Industrial · Bogotá</p>
-          <button type="button" onclick="installPWA()" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1"><i class="fa-solid fa-mobile-screen-button"></i>Instalar App</button>
+        <div class="mt-6 pt-4 border-t border-emerald-200/60 flex flex-col gap-2">
+          <a href="video.html" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md transition">
+            <i class="fa-solid fa-clapperboard"></i> Ver / Grabar Video de Sustentación (5:00 min)
+          </a>
+          <div class="flex items-center justify-between mt-1">
+            <p class="text-[11px] text-slate-400">Ingeniería de Sistemas + Ingeniería Industrial · Bogotá</p>
+            <button type="button" onclick="installPWA()" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1"><i class="fa-solid fa-mobile-screen-button"></i>Instalar App</button>
+          </div>
         </div>
       </div>
       <div class="p-8 md:p-10 flex flex-col justify-center">

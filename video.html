@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECO SWAP · Video Oficial (5:00 min) · Estudio de Presentación</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #020617; color: #f8fafc; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .act-pill.active { background: #10b981; color: #022c22; font-weight: 800; border-color: #34d399; }
+    input[type="range"] { accent-color: #10b981; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra superior -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300" title="Volver a la App Eco Swap">
+        <i class="fa-solid fa-arrow-left"></i>
+      </a>
+      <img src="logo.jpg" class="w-9 h-9 rounded-xl object-cover" onerror="this.style.display='none'">
+      <div>
+        <div class="font-extrabold text-sm md:text-base leading-tight"><span class="text-emerald-400">ECO SWAP</span> · Video Sustentación (5:00 min)</div>
+        <div class="text-[11px] text-slate-400">Daniela Cubides · Kevin Oliveros · Alejandro Muñoz · Universidad Central</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="btn-tts" onclick="toggleTTS()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 flex items-center gap-1.5">
+        <i class="fa-solid fa-volume-high"></i><span id="tts-label">Voz IA: Activada</span>
+      </button>
+      <button id="btn-cam" onclick="togglePresenterCam()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 flex items-center gap-1.5">
+        <i class="fa-solid fa-video-slash"></i><span id="cam-label">Cámara PIP: Off</span>
+      </button>
+      <button id="btn-rec" onclick="toggleRecording()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-900/40 flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-dot"></i><span id="rec-label">Grabar y Descargar Video (.webm)</span>
+      </button>
+      <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1.5">
+        <i class="fa-solid fa-up-right-from-square"></i><span>Abrir App</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Contenedor principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Columna Video (8 cols) -->
+    <div class="lg:col-span-8 space-y-4">
+      <div id="player-box" class="relative rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl aspect-video">
+        <canvas id="stage" width="1280" height="720"></canvas>
+        <video id="pip-video" autoplay playsinline muted class="hidden"></video>
+
+        <!-- Botón central de Play cuando está en pausa al inicio -->
+        <button id="big-play" onclick="togglePlay()" class="absolute inset-0 flex items-center justify-center bg-slate-950/40 hover:bg-slate-950/20 transition group">
+          <div class="w-20 h-20 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-3xl shadow-2xl shadow-emerald-500/50 group-hover:scale-110 transition">
+            <i class="fa-solid fa-play ml-1"></i>
+          </div>
+        </button>
+
+        <!-- Indicador de grabación -->
+        <div id="rec-badge" class="hidden absolute top-4 left-4 bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-2 shadow-lg">
+          <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>GRABANDO VIDEO HD…
+        </div>
+      </div>
+
+      <!-- Controles de reproducción -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center gap-3">
+          <button onclick="togglePlay()" id="play-btn" class="w-11 h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center text-lg font-bold shrink-0">
+            <i class="fa-solid fa-play"></i>
+          </button>
+          <button onclick="restartVideo()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center shrink-0" title="Reiniciar (0:00)">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <div class="flex-1 flex flex-col gap-1">
+            <input id="seek-bar" type="range" min="0" max="300" step="0.1" value="0" oninput="seekTo(parseFloat(this.value))" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span id="time-cur">0:00</span>
+              <span id="act-indicator" class="text-emerald-400 font-sans font-bold">ACTO 1 · INTRODUCCIÓN Y CONTEXTO</span>
+              <span>5:00</span>
+            </div>
+          </div>
+          <button onclick="fullScreenStage()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center shrink-0" title="Pantalla completa">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+        </div>
+
+        <!-- Botones rápidos de los 6 Actos -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5 pt-1" id="act-buttons"></div>
+      </div>
+    </div>
+
+    <!-- Columna Teleprompter y Guion Sincronizado (4 cols) -->
+    <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col max-h-[82vh]">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <h2 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-scroll text-emerald-400"></i>Guion y Teleprompter</h2>
+          <p class="text-xs text-slate-400">Haz clic en cualquier bloque para saltar a ese segundo</p>
+        </div>
+        <span id="speaker-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">DANIELA</span>
+      </div>
+
+      <div id="script-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+
+  </main>
+
+<script>
+'use strict';
+
+/* ======================== GUION OFICIAL (5:00 = 300s) ======================== */
+const ACTS = [
+  { id: 1, title: 'ACTO 1: INTRODUCCIÓN Y CONTEXTO', start: 0, end: 45, short: 'Acto 1 (0:00)' },
+  { id: 2, title: 'ACTO 2: DIAGNÓSTICO Y TRABAJO DE CAMPO', start: 45, end: 105, short: 'Acto 2 (0:45)' },
+  { id: 3, title: 'ACTO 3: ESTUDIO DE CASOS Y REFERENTES', start: 105, end: 150, short: 'Acto 3 (1:45)' },
+  { id: 4, title: 'ACTO 4: LOGÍSTICA INVERSA Y RUTEO SIG/GIS', start: 150, end: 210, short: 'Acto 4 (2:30)' },
+  { id: 5, title: 'ACTO 5: SOFTWARE, MATCHMAKING Y SEGURIDAD', start: 210, end: 270, short: 'Acto 5 (3:30)' },
+  { id: 6, title: 'ACTO 6: CONCLUSIÓN Y CIERRE', start: 270, end: 300, short: 'Acto 6 (4:30)' }
+];
+
+const SEGMENTS = [
+  {
+    id: 's1', act: 1, start: 0, end: 15,
+    speaker: 'DANIELA CUBIDES', role: 'Socioambiental · U. Central', color: '#10b981', ini: 'DC',
+    camNote: 'Plano general de los tres integrantes · Logo animado Eco Swap',
+    scene: 'intro_logo',
+    text: '¡Hola! Somos estudiantes de la Universidad Central y les presentamos Eco Swap, una solución tecnológica e industrial ante la crisis de los Residuos Electrónicos (RAEE) en Bogotá. En la ciudad, el modelo lineal provoca que los hogares almacenen dispositivos obsoletos durante años en lo que denominamos "hibernación tecnológica doméstica".'
+  },
+  {
+    id: 's2', act: 1, start: 15, end: 30,
+    speaker: 'KEVIN OLIVEROS', role: 'Ingeniería Industrial', color: '#0ea5e9', ini: 'KO',
+    camNote: 'Plano medio de Kevin · B-roll de basura electrónica y Relleno Doña Juana',
+    scene: 'ewaste_crisis',
+    text: 'Esta retención inerte responde a la falta de herramientas de diagnóstico y al temor a la pérdida de datos. Con el tiempo, el hardware se deteriora y termina en bolsas de basura común, saturando el Relleno Doña Juana y liberando lixiviados tóxicos de plomo, mercurio y cadmio.'
+  },
+  {
+    id: 's3', act: 1, start: 30, end: 45,
+    speaker: 'ALEJANDRO MUÑOZ', role: 'Ingeniería de Sistemas', color: '#8b5cf6', ini: 'AM',
+    camNote: 'Plano medio de Alejandro · Captura rápida de la app en celular',
+    scene: 'app_mobile_intro',
+    text: 'Eco Swap rompe este ciclo: mediante una plataforma digital con algoritmo de matchmaking, conectamos la oferta de repuestos guardados en casa con la demanda de técnicos locales y estudiantes, incentivando la entrega con tokens virtuales EcoCoins.'
+  },
+  {
+    id: 's4', act: 2, start: 45, end: 75,
+    speaker: 'DANIELA CUBIDES', role: 'Socioambiental · Diagnóstico', color: '#10b981', ini: 'DC',
+    camNote: 'Superposición gráfica del Árbol de Problemas y Jerarquía 9R',
+    scene: 'problem_tree',
+    text: 'Nuestro Árbol de Problemas identifica como causa central la falta de rutas organizadas y plataformas de intercambio. Esto destruye la jerarquía circular de las R: Repensar (R0), Reducir (R2), Reutilizar (R3) y Reparar (R4). En nuestro trabajo de campo en el Centro Comercial Alta Tecnología de Bogotá, constatamos que el 82% de las personas guarda tecnología por no saber dónde llevarla con seguridad.'
+  },
+  {
+    id: 's5', act: 2, start: 75, end: 105,
+    speaker: 'ALEJANDRO MUÑOZ', role: 'Ingeniería de Sistemas · Validación', color: '#8b5cf6', ini: 'AM',
+    camNote: 'Gráfico de la fórmula de Concordancia de Haynes y hallazgo empírico',
+    scene: 'haynes_formula',
+    text: 'En la observación empírica, registramos cómo 4 discos duros funcionales eran arrojados directamente sobre 2 cartuchos de tóner. La fricción y los químicos destruyen electrónica que era 100% útil. Validamos este diagnóstico aplicando la fórmula de Concordancia de Haynes: A sub o igual a 44 sobre 44 más 6, igual a 0.88. Un resultado de 0.88 que certifica el rigor y la objetividad de nuestros datos.'
+  },
+  {
+    id: 's6', act: 3, start: 105, end: 150,
+    speaker: 'DANIELA CUBIDES', role: 'Socioambiental · Referentes Globales', color: '#10b981', ini: 'DC',
+    camNote: 'Iconos de Ellen MacArthur Foundation, ONU y MinAmbiente',
+    scene: 'referentes',
+    text: 'Fundamentamos Eco Swap en referentes globales: Primero, Ellen MacArthur Foundation: sus estudios confirman que la tercera vida de la tecnología se rompe por la acumulación en hogares, y respaldan la minería urbana para recuperar oro, plata, cobre y paladio sin extracción primaria. Segundo, Global E-Waste Monitor de la ONU: alerta que Colombia genera 318 kilotoneladas de RAEE al año. Tercero, Puntos Verdes Lito y MinAmbiente: alineamos nuestro modelo con la Resolución 851 de 2022 y adoptamos el movimiento internacional Right to Repair, Derecho a Reparar.'
+  },
+  {
+    id: 's7', act: 4, start: 150, end: 210,
+    speaker: 'KEVIN OLIVEROS', role: 'Ingeniería Industrial · Logística y GIS', color: '#0ea5e9', ini: 'KO',
+    camNote: 'Pantalla dividida: Mapa de ruteo vehicular VRP en QGIS / PostGIS y Eco-Hubs',
+    scene: 'gis_vrp',
+    text: 'Desde la Ingeniería Industrial, diseñamos la operación de logística inversa: Primero, Ruteo Capacitado VRP: usando QGIS y PostGIS, agrupamos geográficamente los pedidos domiciliarios en Bogotá para generar la ruta de recolección más corta, reduciendo combustible y huella de carbono. Segundo, Operación en Eco-Hubs: los residuos ingresan a centros comunitarios donde se pesan y clasifican según las Fichas Técnicas 5 y 6 de la Guía RAEE 2023 en: Aprovechables, Peligrosos y No Aprovechables. Las piezas útiles se reacondicionan y las irreparables van a refinación industrial.'
+  },
+  {
+    id: 's8', act: 5, start: 210, end: 270,
+    speaker: 'ALEJANDRO MUÑOZ', role: 'Ingeniería de Sistemas · Arquitectura', color: '#8b5cf6', ini: 'AM',
+    camNote: 'Demo en vivo navegando por la app Eco Swap · Matchmaking, EcoCoins y Borrado Seguro',
+    scene: 'software_demo',
+    text: 'Desde la Ingeniería de Sistemas, desarrollamos la arquitectura digital: Primero, Matchmaking en Tiempo Real: en Node.js y PostgreSQL con Supabase, el motor cruza instantáneamente el inventario entregado por el usuario con las solicitudes de repuestos de los técnicos. Segundo, Billetera EcoCoins: asigna tokens automáticos según el peso y tipo de componente para redimir en tecnología o reparaciones. Tercero, Ciberseguridad: eliminamos el miedo a la fuga de datos aplicando el protocolo internacional DoD 5220.22-M y NIST 800-88 de borrado seguro en discos duros, emitiendo un Certificado Digital garantizado.'
+  },
+  {
+    id: 's9', act: 6, start: 270, end: 280,
+    speaker: 'DANIELA CUBIDES', role: 'Socioambiental · Impacto ODS', color: '#10b981', ini: 'DC',
+    camNote: 'Plano general de los tres integrantes · ODS 8, 11, 12 y 13',
+    scene: 'closing_ods',
+    text: 'Eco Swap demuestra que la unión entre la Ingeniería de Sistemas e Industrial impacta directamente los Objetivos de Desarrollo Sostenible 8, 11, 12 y 13.'
+  },
+  {
+    id: 's10', act: 6, start: 280, end: 288,
+    speaker: 'KEVIN OLIVEROS', role: 'Ingeniería Industrial · Cierre', color: '#0ea5e9', ini: 'KO',
+    camNote: 'Plano general · Impacto logístico y ambiental en Bogotá',
+    scene: 'closing_ods',
+    text: 'Reduciendo la carga del Relleno Doña Juana y optimizando la logística inversa de la ciudad.'
+  },
+  {
+    id: 's11', act: 6, start: 288, end: 294,
+    speaker: 'ALEJANDRO MUÑOZ', role: 'Ingeniería de Sistemas · Cierre', color: '#8b5cf6', ini: 'AM',
+    camNote: 'Plano general · Transformación circular',
+    scene: 'closing_ods',
+    text: 'Transformando la chatarra electrónica en valor social y económico.'
+  },
+  {
+    id: 's12', act: 6, start: 294, end: 300,
+    speaker: 'DANIELA · KEVIN · ALEJANDRO', role: 'Equipo Eco Swap · Universidad Central', color: '#f59e0b', ini: 'ES',
+    camNote: 'Cierre coral de los tres integrantes con logo oficial de Eco Swap',
+    scene: 'closing_ods',
+    text: '¡Gracias! Eco Swap: donde la basura de unos es el recurso de todos.'
+  }
+];
+
+/* ======================== ESTADO DEL REPRODUCTOR ======================== */
+const TOTAL_DURATION = 300;
+let curTime = 0;
+let playing = false;
+let lastFrameTs = 0;
+let ttsEnabled = true;
+let activeSegmentId = null;
+let camStream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const logoImg = new Image();
+logoImg.src = 'logo.jpg';
+
+/* ======================== INICIALIZAR UI ======================== */
+function initUI() {
+  const actBox = document.getElementById('act-buttons');
+  actBox.innerHTML = ACTS.map(a =>
+    `<button id="act-btn-${a.id}" onclick="seekTo(${a.start})" class="act-pill text-[11px] px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 transition truncate">${a.short}</button>`
+  ).join('');
+
+  const scriptBox = document.getElementById('script-list');
+  scriptBox.innerHTML = SEGMENTS.map(s => `
+    <div id="seg-card-${s.id}" onclick="seekTo(${s.start})" class="p-3 rounded-2xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition">
+      <div class="flex items-center justify-between text-[11px] mb-1">
+        <span class="font-bold" style="color:${s.color}">${s.speaker}</span>
+        <span class="font-mono text-slate-400">${fmtTime(s.start)} – ${fmtTime(s.end)}</span>
+      </div>
+      <div class="text-[10px] text-slate-500 mb-1.5"><i class="fa-solid fa-video mr-1"></i>${s.camNote}</div>
+      <p class="text-xs text-slate-200 leading-relaxed">"${s.text}"</p>
+    </div>
+  `).join('');
+
+  drawFrame(0);
+}
+
+function fmtTime(sec) {
+  sec = Math.max(0, Math.min(TOTAL_DURATION, Math.floor(sec)));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function getSegmentAt(t) {
+  return SEGMENTS.find(s => t >= s.start && t < s.end) || SEGMENTS[SEGMENTS.length - 1];
+}
+
+function getActAt(t) {
+  return ACTS.find(a => t >= a.start && t < a.end) || ACTS[ACTS.length - 1];
+}
+
+/* ======================== VOZ IA (WEB SPEECH API) ======================== */
+function speakSegment(seg) {
+  if (!ttsEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(seg.text);
+  u.lang = 'es-CO';
+  const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('es'));
+  if (voices.length) {
+    if (seg.speaker.includes('DANIELA')) {
+      u.voice = voices.find(v => /sabina|paulina|helena|laura|monica|female|mujer|google español/i.test(v.name)) || voices[0];
+      u.pitch = 1.1;
+    } else if (seg.speaker.includes('KEVIN')) {
+      u.voice = voices.find(v => /pablo|raul|jorge|diego|carlos|male|hombre/i.test(v.name)) || voices[voices.length - 1];
+      u.pitch = 0.92;
+    } else {
+      u.voice = voices[Math.min(1, voices.length - 1)];
+      u.pitch = 1.0;
+    }
+  }
+  const segDur = seg.end - seg.start;
+  const wordCount = seg.text.split(/\s+/).length;
+  const idealRate = (wordCount / 2.4) / segDur;
+  u.rate = Math.max(0.95, Math.min(1.35, idealRate));
+  window.speechSynthesis.speak(u);
+}
+
+function toggleTTS() {
+  ttsEnabled = !ttsEnabled;
+  const btn = document.getElementById('btn-tts');
+  const lbl = document.getElementById('tts-label');
+  if (ttsEnabled) {
+    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 flex items-center gap-1.5';
+    lbl.textContent = 'Voz IA: Activada';
+    if (playing) speakSegment(getSegmentAt(curTime));
+  } else {
+    window.speechSynthesis?.cancel();
+    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 flex items-center gap-1.5';
+    lbl.textContent = 'Voz IA: Silenciada';
+  }
+}
+
+/* ======================== CÁMARA PIP EN VIVO ======================== */
+async function togglePresenterCam() {
+  const vid = document.getElementById('pip-video');
+  const btn = document.getElementById('btn-cam');
+  const lbl = document.getElementById('cam-label');
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+    vid.srcObject = null;
+    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 flex items-center gap-1.5';
+    lbl.textContent = 'Cámara PIP: Off';
+    drawFrame(curTime);
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360 }, audio: false });
+    vid.srcObject = camStream;
+    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 flex items-center gap-1.5';
+    lbl.textContent = 'Cámara PIP: Activa';
+  } catch (e) {
+    alert('No se pudo activar la cámara web. Verifica los permisos del navegador.');
+  }
+}
+
+/* ======================== GRABACIÓN Y EXPORTACIÓN WEBM ======================== */
+function toggleRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    return;
+  }
+  const stream = canvas.captureStream(30);
+  recordedChunks = [];
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  mediaRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+  mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    document.getElementById('rec-badge').classList.add('hidden');
+    document.getElementById('rec-label').textContent = 'Grabar y Descargar Video (.webm)';
+    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'EcoSwap_Presentacion_5min.webm';
+    a.click();
+  };
+  mediaRecorder.start(200);
+  document.getElementById('rec-badge').classList.remove('hidden');
+  document.getElementById('rec-label').textContent = 'Detener y Guardar (.webm)';
+  if (!playing) togglePlay();
+}
+
+/* ======================== CONTROLES DE TIEMPO ======================== */
+function togglePlay() {
+  playing = !playing;
+  const playBtn = document.getElementById('play-btn');
+  const bigPlay = document.getElementById('big-play');
+  if (playing) {
+    if (curTime >= TOTAL_DURATION) curTime = 0;
+    playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+    bigPlay.classList.add('hidden');
+    lastFrameTs = performance.now();
+    const seg = getSegmentAt(curTime);
+    activeSegmentId = seg.id;
+    speakSegment(seg);
+    requestAnimationFrame(loop);
+  } else {
+    playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+    window.speechSynthesis?.cancel();
+  }
+}
+
+function restartVideo() {
+  seekTo(0);
+  if (!playing) togglePlay();
+}
+
+function seekTo(t) {
+  curTime = Math.max(0, Math.min(TOTAL_DURATION, t));
+  document.getElementById('seek-bar').value = curTime;
+  const seg = getSegmentAt(curTime);
+  if (playing && seg.id !== activeSegmentId) {
+    activeSegmentId = seg.id;
+    speakSegment(seg);
+  } else if (playing) {
+    speakSegment(seg);
+  }
+  updateSyncUI(curTime);
+  drawFrame(curTime);
+}
+
+function fullScreenStage() {
+  const box = document.getElementById('player-box');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else box.requestFullscreen?.();
+}
+
+function loop(now) {
+  if (!playing) return;
+  const dt = (now - lastFrameTs) / 1000;
+  lastFrameTs = now;
+  curTime += dt;
+  if (curTime >= TOTAL_DURATION) {
+    curTime = TOTAL_DURATION;
+    playing = false;
+    document.getElementById('play-btn').innerHTML = '<i class="fa-solid fa-play"></i>';
+    document.getElementById('big-play').classList.remove('hidden');
+    if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+  }
+  const seg = getSegmentAt(curTime);
+  if (seg.id !== activeSegmentId) {
+    activeSegmentId = seg.id;
+    speakSegment(seg);
+  }
+  updateSyncUI(curTime);
+  drawFrame(curTime);
+  if (playing) requestAnimationFrame(loop);
+}
+
+function updateSyncUI(t) {
+  document.getElementById('seek-bar').value = t;
+  document.getElementById('time-cur').textContent = fmtTime(t);
+  const act = getActAt(t);
+  document.getElementById('act-indicator').textContent = act.title;
+  ACTS.forEach(a => {
+    const el = document.getElementById('act-btn-' + a.id);
+    if (el) el.classList.toggle('active', a.id === act.id);
+  });
+  const seg = getSegmentAt(t);
+  const spBadge = document.getElementById('speaker-badge');
+  spBadge.textContent = seg.speaker.split(' ')[0];
+  spBadge.style.backgroundColor = seg.color + '33';
+  spBadge.style.color = seg.color;
+
+  SEGMENTS.forEach(s => {
+    const card = document.getElementById('seg-card-' + s.id);
+    if (!card) return;
+    if (s.id === seg.id) {
+      card.className = 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-950/30 cursor-pointer transition shadow-lg';
+    } else {
+      card.className = 'p-3 rounded-2xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition opacity-70';
+    }
+  });
+}
+
+/* ======================== MOTOR GRÁFICO CANVAS 720P ======================== */
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let curY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+      ctx.fillText(line.trim(), x, curY);
+      line = words[n] + ' ';
+      curY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line.trim()) ctx.fillText(line.trim(), x, curY);
+  return curY;
+}
+
+function drawFrame(t) {
+  const W = 1280, H = 720;
+  const seg = getSegmentAt(t);
+  const act = getActAt(t);
+  const segProg = Math.max(0, Math.min(1, (t - seg.start) / (seg.end - seg.start)));
+
+  // Fondo degradado oscuro profesional
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#022c22');
+  bg.addColorStop(0.5, '#0f172a');
+  bg.addColorStop(1, '#082f49');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Cuadrícula sutil de ingeniería
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  // Header superior dentro del video
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  roundRect(ctx, 36, 24, W - 72, 58, 16);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
+  ctx.stroke();
+
+  // Pastilla de Acto
+  ctx.fillStyle = seg.color;
+  roundRect(ctx, 52, 36, 110, 34, 10);
+  ctx.fill();
+  ctx.fillStyle = '#020617';
+  ctx.font = '800 14px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`ACTO ${act.id} / 6`, 107, 58);
+
+  // Título del Acto
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '700 18px Inter, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(act.title, 180, 58);
+
+  // Reloj y Universidad Central a la derecha
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 14px Inter, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(`UNIVERSIDAD CENTRAL · BOGOTÁ   |   ${fmtTime(t)} / 5:00`, W - 56, 58);
+
+  // Dibujar escena central (y: 100 a 510)
+  ctx.save();
+  switch (seg.scene) {
+    case 'intro_logo': drawSceneIntro(ctx, t, segProg); break;
+    case 'ewaste_crisis': drawSceneCrisis(ctx, t, segProg); break;
+    case 'app_mobile_intro': drawSceneAppIntro(ctx, t, segProg); break;
+    case 'problem_tree': drawSceneProblemTree(ctx, t, segProg); break;
+    case 'haynes_formula': drawSceneHaynes(ctx, t, segProg); break;
+    case 'referentes': drawSceneReferentes(ctx, t, segProg); break;
+    case 'gis_vrp': drawSceneGIS(ctx, t, segProg); break;
+    case 'software_demo': drawSceneSoftware(ctx, t, segProg); break;
+    case 'closing_ods': drawSceneClosing(ctx, t, segProg); break;
+  }
+  ctx.restore();
+
+  // Si la cámara web PIP está activa, dibujarla en esquina superior derecha del stage
+  const vid = document.getElementById('pip-video');
+  if (camStream && vid && vid.readyState >= 2) {
+    ctx.save();
+    roundRect(ctx, W - 320, 98, 280, 158, 18);
+    ctx.clip();
+    ctx.drawImage(vid, W - 320, 98, 280, 158);
+    ctx.restore();
+    ctx.strokeStyle = seg.color;
+    ctx.lineWidth = 3;
+    roundRect(ctx, W - 320, 98, 280, 158, 18);
+    ctx.stroke();
+  }
+
+  // Lower-third: Tarjeta del expositor + Subtítulos sincronizados (y: 525 a 688)
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+  roundRect(ctx, 36, 525, W - 72, 160, 22);
+  ctx.fill();
+  ctx.strokeStyle = seg.color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Avatar circular con pulso de voz
+  const cx = 108, cy = 605;
+  const pulse = playing ? 4 * Math.sin(t * 10) : 0;
+  ctx.fillStyle = seg.color + '33';
+  ctx.beginPath(); ctx.arc(cx, cy, 44 + pulse, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = seg.color;
+  ctx.beginPath(); ctx.arc(cx, cy, 36, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#020617';
+  ctx.font = '900 22px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(seg.ini, cx, cy + 8);
+
+  // Nombre y rol del expositor
+  ctx.textAlign = 'left';
+  ctx.fillStyle = seg.color;
+  ctx.font = '800 16px Inter, sans-serif';
+  ctx.fillText(seg.speaker, 168, 558);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '500 13px Inter, sans-serif';
+  ctx.fillText(`  ·  ${seg.role}`, 168 + ctx.measureText(seg.speaker).width + 12, 558);
+
+  // Texto del guion (subtítulo grande y legible)
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '500 19px Inter, sans-serif';
+  wrapText(ctx, `"${seg.text}"`, 168, 588, W - 230, 26);
+
+  // Barra de progreso global en la base
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(36, 700, W - 72, 6);
+  ctx.fillStyle = '#10b981';
+  ctx.fillRect(36, 700, (W - 72) * (t / TOTAL_DURATION), 6);
+}
+
+/* ======================== ESCENAS POR ACTO ======================== */
+function drawSceneIntro(ctx, t, p) {
+  // Tarjeta izquierda: Logo y lema
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+  roundRect(ctx, 56, 110, 520, 390, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+  ctx.stroke();
+
+  if (logoImg.complete && logoImg.naturalWidth) {
+    ctx.save();
+    roundRect(ctx, 246, 135, 140, 140, 24);
+    ctx.clip();
+    ctx.drawImage(logoImg, 246, 135, 140, 140);
+    ctx.restore();
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#34d399';
+  ctx.font = '900 44px Inter, sans-serif';
+  ctx.fillText('ECO SWAP', 316, 325);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '600 17px Inter, sans-serif';
+  ctx.fillText('Plataforma de Economía Circular para RAEE en Bogotá', 316, 358);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'italic 15px Inter, sans-serif';
+  ctx.fillText('"Rompiendo la hibernación tecnológica doméstica"', 316, 390);
+
+  // Tres tarjetas de los integrantes a la derecha
+  const team = [
+    ['Daniela Cubides', 'Componente Socioambiental y Economía Circular', '#10b981'],
+    ['Kevin Oliveros', 'Ingeniería Industrial · Logística Inversa y VRP GIS', '#0ea5e9'],
+    ['Alejandro Muñoz', 'Ingeniería de Sistemas · Matchmaking y Ciberseguridad', '#8b5cf6']
+  ];
+  team.forEach(([name, role, col], i) => {
+    const y = 120 + i * 125;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    roundRect(ctx, 610, y, 614, 108, 20);
+    ctx.fill();
+    ctx.fillStyle = col;
+    roundRect(ctx, 610, y, 10, 108, 5);
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 22px Inter, sans-serif';
+    ctx.fillText(name, 642, y + 46);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 16px Inter, sans-serif';
+    ctx.fillText(role, 642, y + 76);
+  });
+}
+
+function drawSceneCrisis(ctx, t, p) {
+  const cards = [
+    ['HIBERNACIÓN DOMÉSTICA', 'Equipos guardados en cajones', 'Falta de diagnóstico y miedo a perder datos personales', '#f59e0b'],
+    ['RELLENO DOÑA JUANA', 'Saturación por descarte en basura', 'El hardware obsoleto termina mezclado con residuos ordinarios', '#f43f5e'],
+    ['LIXIVIADOS TÓXICOS', 'Plomo (Pb) · Mercurio (Hg) · Cadmio (Cd)', 'Contaminación de suelos y fuentes hídricas en Bogotá', '#ef4444']
+  ];
+  cards.forEach(([title, sub, desc, col], i) => {
+    const x = 56 + i * 395;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    roundRect(ctx, x, 125, 370, 360, 24);
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = col + '25';
+    ctx.beginPath(); ctx.arc(x + 185, 215, 48, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col;
+    ctx.font = '900 28px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(i === 0 ? '🏠' : i === 1 ? '🗑️' : '☣️', x + 185, 226);
+
+    ctx.fillStyle = col;
+    ctx.font = '800 19px Inter, sans-serif';
+    ctx.fillText(title, x + 185, 305);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 16px Inter, sans-serif';
+    ctx.fillText(sub, x + 185, 338);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 14px Inter, sans-serif';
+    wrapText(ctx, desc, x + 185, 375, 310, 22);
+  });
+}
+
+function drawSceneAppIntro(ctx, t, p) {
+  const steps = [
+    ['1. OFERTA EN HOGARES', 'Familias escanean RAEE con IA', '#10b981', '📱'],
+    ['2. ALGORITMO MATCHMAKING', 'Cruza repuestos y compensa con EcoCoins', '#8b5cf6', '🪙'],
+    ['3. DEMANDA TÉCNICA', 'Técnicos y estudiantes reparan y reúsan', '#0ea5e9', '🛠️']
+  ];
+  steps.forEach(([title, sub, col, ic], i) => {
+    const x = 66 + i * 400;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    roundRect(ctx, x, 150, 348, 310, 24);
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.font = '48px Inter, sans-serif';
+    ctx.fillText(ic, x + 174, 240);
+    ctx.fillStyle = col;
+    ctx.font = '800 20px Inter, sans-serif';
+    ctx.fillText(title, x + 174, 305);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '500 16px Inter, sans-serif';
+    wrapText(ctx, sub, x + 174, 345, 290, 24);
+  });
+}
+
+function drawSceneProblemTree(ctx, t, p) {
+  // Izquierda: Árbol de problemas
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  roundRect(ctx, 56, 110, 680, 390, 24);
+  ctx.fill();
+  ctx.strokeStyle = '#10b981';
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f43f5e';
+  roundRect(ctx, 116, 135, 560, 68, 14); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '800 16px Inter, sans-serif';
+  ctx.fillText('EFECTO: Ruptura de las R → R0 Repensar · R2 Reducir · R3 Reutilizar · R4 Reparar', 396, 175);
+
+  ctx.fillStyle = '#f59e0b';
+  roundRect(ctx, 116, 245, 560, 74, 14); ctx.fill();
+  ctx.fillStyle = '#020617'; ctx.font = '900 17px Inter, sans-serif';
+  ctx.fillText('PROBLEMA CENTRAL: Inexistencia de rutas organizadas y', 396, 276);
+  ctx.fillText('plataformas de intercambio de RAEE en Bogotá', 396, 300);
+
+  ctx.fillStyle = '#0ea5e9';
+  roundRect(ctx, 116, 360, 560, 68, 14); ctx.fill();
+  ctx.fillStyle = '#020617'; ctx.font = '800 16px Inter, sans-serif';
+  ctx.fillText('CAUSA RAÍZ: Desconocimiento ciudadano y desconfianza en el manejo de datos', 396, 400);
+
+  // Derecha: Hallazgo C.C. Alta Tecnología (82%)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  roundRect(ctx, 764, 110, 460, 390, 24);
+  ctx.fill();
+  ctx.strokeStyle = '#34d399';
+  ctx.stroke();
+
+  ctx.fillStyle = '#34d399';
+  ctx.font = '900 86px Inter, sans-serif';
+  ctx.fillText('82%', 994, 255);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '800 20px Inter, sans-serif';
+  ctx.fillText('Trabajo de Campo · C.C. Alta Tecnología', 994, 305);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '500 16px Inter, sans-serif';
+  wrapText(ctx, 'De los encuestados en Bogotá guarda aparatos obsoletos en casa por no saber dónde entregarlos con seguridad.', 994, 348, 390, 24);
+}
+
+function drawSceneHaynes(ctx, t, p) {
+  // Izquierda: Contaminación cruzada empírica
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  roundRect(ctx, 56, 110, 540, 390, 24);
+  ctx.fill();
+  ctx.strokeStyle = '#f43f5e';
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f43f5e';
+  ctx.font = '800 20px Inter, sans-serif';
+  ctx.fillText('HALLAZGO EMPÍRICO: CONTAMINACIÓN CRUZADA', 88, 160);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '700 26px Inter, sans-serif';
+  ctx.fillText('4 Discos Duros funcionales', 88, 220);
+  ctx.fillStyle = '#fb7185';
+  ctx.fillText('+ 2 Cartuchos de Tóner', 88, 260);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '500 17px Inter, sans-serif';
+  wrapText(ctx, 'Arrojados en el mismo contenedor sin separación: la fricción mecánica y el polvo químico del tóner destruyen hardware que era 100% reutilizable.', 88, 320, 470, 26);
+
+  // Derecha: Fórmula de Concordancia de Haynes
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  roundRect(ctx, 624, 110, 600, 390, 24);
+  ctx.fill();
+  ctx.strokeStyle = '#8b5cf6';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#c4b5fd';
+  ctx.font = '800 20px Inter, sans-serif';
+  ctx.fillText('FÓRMULA DE CONCORDANCIA DE HAYNES', 924, 160);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '800 36px Inter, sans-serif';
+  ctx.fillText('Ao = Ia / (Ia + Id) = 44 / (44 + 6)', 924, 250);
+
+  ctx.fillStyle = '#34d399';
+  ctx.font = '900 76px Inter, sans-serif';
+  ctx.fillText('Ao = 0.88', 924, 355);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '600 16px Inter, sans-serif';
+  ctx.fillText('Confiabilidad del 88% (> 0.80 requerido) · Rigor y objetividad validados', 924, 425);
+}
+
+function drawSceneReferentes(ctx, t, p) {
+  const refs = [
+    ['1. ELLEN MACARTHUR FOUNDATION', 'Minería Urbana y 3ra Vida', 'Recuperación de Oro (Au), Plata (Ag), Cobre (Cu) y Paladio (Pd) sin minería a cielo abierto.', '#10b981'],
+    ['2. GLOBAL E-WASTE MONITOR (ONU)', '318 kilotoneladas / año', 'Alerta sobre el volumen crítico de residuos electrónicos generados anualmente en Colombia.', '#0ea5e9'],
+    ['3. MINAMBIENTE · RES. 851 DE 2022', 'Puntos Verdes Lito + Right to Repair', 'Clasificación normativa nacional e impulso al Derecho a Reparar.', '#f59e0b']
+  ];
+  refs.forEach(([title, highlight, desc, col], i) => {
+    const x = 56 + i * 395;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    roundRect(ctx, x, 120, 370, 370, 24);
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = col;
+    ctx.font = '800 17px Inter, sans-serif';
+    ctx.fillText(title, x + 185, 180);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 23px Inter, sans-serif';
+    wrapText(ctx, highlight, x + 185, 245, 320, 30);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 15px Inter, sans-serif';
+    wrapText(ctx, desc, x + 185, 335, 315, 24);
+  });
+}
+
+function drawSceneGIS(ctx, t, p) {
+  // Izquierda: Mapa de Ruteo VRP en Bogotá (QGIS / PostGIS)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  roundRect(ctx, 56, 110, 600, 390, 24);
+  ctx.fill();
+  ctx.strokeStyle = '#0ea5e9';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '800 18px Inter, sans-serif';
+  ctx.fillText('RUTEO VEHICULAR CAPACITADO (VRP) · QGIS + PostGIS', 84, 150);
+
+  // Nodos del mapa simulado de Bogotá
+  const nodes = [
+    [150, 390, 'Eco-Hub Andino (Base)', '#10b981'],
+    [250, 230, 'Suba (Pedido #1)', '#f59e0b'],
+    [410, 210, 'Usaquén (Pedido #2)', '#f59e0b'],
+    [520, 310, 'Engativá (Pedido #3)', '#f59e0b'],
+    [360, 420, 'Teusaquillo (Pedido #4)', '#f59e0b'],
+    [150, 390, '', '#10b981']
+  ];
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([10, 6]);
+  ctx.beginPath();
+  nodes.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  nodes.slice(0, -1).forEach(([x, y, lbl, col]) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 13px Inter, sans-serif';
+    ctx.fillText(lbl, x - 40, y - 18);
+  });
+
+  // Derecha: Eco-Hubs Guía RAEE 2023 (Fichas 5 y 6)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  roundRect(ctx, 684, 110, 540, 390, 24);
+  ctx.fill();
+  ctx.strokeStyle = '#10b981';
+  ctx.stroke();
+
+  ctx.fillStyle = '#34d399';
+  ctx.font = '800 18px Inter, sans-serif';
+  ctx.fillText('OPERACIÓN EN ECO-HUBS · GUÍA RAEE 2023 (FICHAS 5 Y 6)', 712, 150);
+
+  const cats = [
+    ['1. APROVECHABLES', 'Reacondicionamiento, repuestos y trueque en la app', '#10b981'],
+    ['2. PELIGROSOS (TÓXICOS)', 'Baterías hinchadas y tóners → Gestor certificado', '#f43f5e'],
+    ['3. NO APROVECHABLES', 'Refinación industrial y minería urbana (Au, Cu, Pd)', '#f59e0b']
+  ];
+  cats.forEach(([t1, d1, c1], i) => {
+    const y = 185 + i * 95;
+    ctx.fillStyle = c1 + '18';
+    roundRect(ctx, 712, y, 484, 78, 14); ctx.fill();
+    ctx.fillStyle = c1;
+    ctx.font = '800 16px Inter, sans-serif';
+    ctx.fillText(t1, 732, y + 30);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '500 14px Inter, sans-serif';
+    ctx.fillText(d1, 732, y + 56);
+  });
+}
+
+function drawSceneSoftware(ctx, t, p) {
+  const pillars = [
+    ['MATCHMAKING EN TIEMPO REAL', 'Node.js + PostgreSQL (Supabase)', 'Cruza automáticamente el inventario entregado con las necesidades de técnicos y estudiantes.', '#8b5cf6'],
+    ['BILLETERA ECOCOINS', 'Valoración algorítmica justa', 'Asigna tokens según categoría, peso (kg), estado y antigüedad para redimir en tecnología.', '#10b981'],
+    ['BORRADO SEGURO DoD 5220.22-M', 'Protocolo NIST 800-88 + Certificado', 'Elimina el miedo a la fuga de datos sanitizando discos duros y emitiendo certificado digital.', '#0ea5e9']
+  ];
+  pillars.forEach(([title, sub, desc, col], i) => {
+    const x = 56 + i * 395;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    roundRect(ctx, x, 120, 370, 370, 24);
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = col;
+    ctx.font = '800 18px Inter, sans-serif';
+    ctx.fillText(title, x + 185, 185);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 16px Inter, sans-serif';
+    ctx.fillText(sub, x + 185, 225);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 15px Inter, sans-serif';
+    wrapText(ctx, desc, x + 185, 285, 315, 24);
+  });
+}
+
+function drawSceneClosing(ctx, t, p) {
+  const ods = [
+    ['ODS 8', 'Trabajo Decente y Crecimiento Económico', '#be123c'],
+    ['ODS 11', 'Ciudades y Comunidades Sostenibles', '#d97706'],
+    ['ODS 12', 'Producción y Consumo Responsables', '#b45309'],
+    ['ODS 13', 'Acción por el Clima (Reducción CO₂e)', '#15803d']
+  ];
+  ods.forEach(([code, name, col], i) => {
+    const x = 56 + i * 296;
+    ctx.fillStyle = col;
+    roundRect(ctx, x, 125, 276, 175, 22);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 36px Inter, sans-serif';
+    ctx.fillText(code, x + 138, 195);
+    ctx.font = '700 15px Inter, sans-serif';
+    wrapText(ctx, name, x + 138, 235, 235, 20);
+  });
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  roundRect(ctx, 56, 330, 1168, 165, 24);
+  ctx.fill();
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#34d399';
+  ctx.font = '900 32px Inter, sans-serif';
+  ctx.fillText('ECO SWAP: DONDE LA BASURA DE UNOS ES EL RECURSO DE TODOS', 640, 395);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '600 18px Inter, sans-serif';
+  ctx.fillText('Daniela Cubides  ·  Kevin Oliveros  ·  Alejandro Muñoz   |   Universidad Central · Bogotá', 640, 445);
+}
+
+window.speechSynthesis?.getVoices();
+initUI();
+</script>
+</body>
+</html>

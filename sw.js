@@ -1,9 +1,10 @@
-const CACHE_NAME = 'ecoswap-pwa-v5';
+const CACHE_NAME = 'ecoswap-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=5',
-  './app.js?v=5',
+  './video.html',
+  './styles.css?v=6',
+  './app.js?v=6',
   './logo.jpg',
   './manifest.json'
 ];
