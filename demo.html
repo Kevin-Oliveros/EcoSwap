@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECO SWAP · Video Cómo Funciona la App (Recorrido Completo)</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #040914; color: #f8fafc; overflow-x: hidden; }
+    canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; background: #040914; }
+    .step-card { transition: all 0.25s ease; }
+    .step-card.active {
+      background: linear-gradient(90deg, rgba(16,185,129,0.20), rgba(14,165,233,0.10));
+      border-left: 4px solid #10b981;
+      transform: translateX(4px);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1324; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOPBAR -->
+  <header class="bg-slate-950/90 backdrop-blur border-b border-slate-800/80 px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold flex items-center gap-2 border border-slate-700/80 transition">
+        <i class="fa-solid fa-arrow-left text-emerald-400"></i> Ir a la App Real
+      </a>
+      <a href="video.html" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 text-xs font-semibold flex items-center gap-2 border border-sky-700/50 transition">
+        <i class="fa-solid fa-clapperboard text-sky-400"></i> Ver Video Guion 5:00 min
+      </a>
+      <div class="flex items-center gap-2 ml-1">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <span class="font-extrabold text-sm md:text-base tracking-tight">
+          <span class="text-emerald-400">ECO</span> <span class="text-sky-400">SWAP</span>
+          <span class="text-slate-400 font-normal text-xs ml-1.5">· Video Cómo Funciona la App (2:30 min · Sin voz / Sin cámara)</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-subs" onclick="toggleSubs()" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-600/30 transition">
+        <i class="fa-solid fa-closed-captioning"></i> <span id="lbl-subs">Guía en pantalla: ON</span>
+      </button>
+      <button id="btn-record" onclick="startFullExport()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-500 hover:to-sky-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/25 transition">
+        <i class="fa-solid fa-download" id="rec-icon"></i> <span id="lbl-record">Exportar Video App (MP4 / WebM)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 grid lg:grid-cols-12 gap-5 p-4 lg:p-6 max-w-[1640px] w-full mx-auto items-start">
+
+    <!-- LEFT: ANIMATED APP WALKTHROUGH CANVAS -->
+    <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+      <div id="stage-wrap" class="relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl shadow-emerald-950/30 bg-slate-950">
+        <canvas id="stage" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- TIMELINE & CONTROLS -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <!-- 8 Step quick buttons -->
+        <div class="grid grid-cols-4 md:grid-cols-8 gap-1.5 text-[10px] font-bold">
+          <button onclick="seekTo(0)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-emerald-400">1. Login</span>
+          </button>
+          <button onclick="seekTo(18)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-sky-400">2. Escáner IA</span>
+          </button>
+          <button onclick="seekTo(42)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-rose-400">3. Anti-Fraude</span>
+          </button>
+          <button onclick="seekTo(62)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-purple-400">4. Matchmaking</span>
+          </button>
+          <button onclick="seekTo(84)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-amber-400">5. EcoCoins</span>
+          </button>
+          <button onclick="seekTo(102)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-teal-400">6. Rutas GIS</span>
+          </button>
+          <button onclick="seekTo(122)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-indigo-400">7. Eco-Hub/3D</span>
+          </button>
+          <button onclick="seekTo(138)" class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/70 text-left truncate transition">
+            <span class="text-emerald-300">8. Impacto</span>
+          </button>
+        </div>
+
+        <!-- Scrubber -->
+        <div class="flex items-center gap-3">
+          <button id="btn-play" onclick="togglePlay()" class="w-11 h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center text-base font-bold shadow-lg shadow-emerald-500/20 shrink-0 transition">
+            <i class="fa-solid fa-play" id="play-icon"></i>
+          </button>
+          <button onclick="restartVideo()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm shrink-0 transition" title="Reiniciar desde 0:00">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+
+          <div class="flex-1 flex flex-col gap-1">
+            <input id="scrubber" type="range" min="0" max="150" step="0.05" value="0"
+              oninput="onScrub(this.value)"
+              class="w-full accent-emerald-500 cursor-pointer h-2 bg-slate-800 rounded-lg">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span id="time-curr">00:00</span>
+              <span id="scene-indicator" class="text-emerald-400 font-sans font-semibold truncate px-2">Paso 1 · Registro y Roles en la Nube</span>
+              <span>02:30</span>
+            </div>
+          </div>
+
+          <button onclick="toggleFullscreen()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm shrink-0 transition" title="Pantalla completa">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: STEP-BY-STEP WALKTHROUGH GUIDE -->
+    <div class="lg:col-span-4 xl:col-span-3 bg-slate-900/90 border border-slate-800 rounded-2xl flex flex-col h-[680px]">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-sm flex items-center gap-2 text-emerald-400">
+            <i class="fa-solid fa-mobile-screen-button"></i> Flujo Funcional de la App
+          </h2>
+          <p class="text-[11px] text-slate-400">Haz clic en cualquier módulo para ver su demostración animada</p>
+        </div>
+        <span class="text-[10px] font-mono px-2 py-1 rounded bg-slate-800 text-emerald-300">UI Live Sim</span>
+      </div>
+
+      <div id="step-list" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   8 MÓDULOS DE DEMOSTRACIÓN DE LA APP (150 SEGUNDOS = 2:30 MINUTOS)
+   ============================================================================ */
+const TOTAL_DURATION = 150;
+
+const STEPS = [
+  {
+    id: 0, start: 0, end: 18, navKey: 'inicio',
+    title: 'Paso 1 · Login en la Nube (Supabase) y Perfiles',
+    badge: 'AUTENTICACIÓN REAL', color: '#10b981',
+    caption: 'El usuario inicia sesión o crea su cuenta en Supabase Cloud. Recibe +100 EcoCoins de bienvenida y accede según su rol: Hogar, Estudiante, Técnico, Reciclador u Operador Eco-Hub.'
+  },
+  {
+    id: 1, start: 18, end: 42, navKey: 'escanear',
+    title: 'Paso 2 · Escáner con Cámara en Vivo y Visión IA',
+    badge: 'GEMINI VISION IA', color: '#0ea5e9',
+    caption: 'Desde el celular o PC, el usuario abre la cámara en vivo y toma foto del repuesto (ej. Memoria RAM 8GB DDR4). La IA identifica categoría, estado funcional, peso y calcula su valor en EcoCoins.'
+  },
+  {
+    id: 2, start: 42, end: 62, navKey: 'escanear',
+    title: 'Paso 3 · Moderación IA Anti-Fraude + Borrado Admin',
+    badge: 'SEGURIDAD Y CONTROL', color: '#ef4444',
+    caption: 'Si alguien intenta subir un objeto que NO es electrónica (ej. un calcetín o ropa), el filtro de Visión IA bloquea la publicación automáticamente. Además, el Admin puede eliminar cualquier ítem con 1 clic.'
+  },
+  {
+    id: 3, start: 62, end: 84, navKey: 'mercado',
+    title: 'Paso 4 · Mercado Circular y Matchmaking Inteligente',
+    badge: 'ALGORITMO MATCHMAKING', color: '#a855f7',
+    caption: 'El motor de Matchmaking cruza intereses, localidad en Bogotá y compatibilidad técnica para recomendar piezas exactas a estudiantes y talleres locales, permitiendo compra con EcoCoins o trueque directo.'
+  },
+  {
+    id: 4, start: 84, end: 102, navKey: 'billetera',
+    title: 'Paso 5 · Billetera EcoCoins y Trazabilidad en Tiempo Real',
+    badge: 'ECONOMÍA TOKENIZADA', color: '#f59e0b',
+    caption: 'Cada entrega, trueque o compra actualiza instantáneamente el saldo de EcoCoins en la nube, generando un código de verificación y un libro contable transparente de transacciones.'
+  },
+  {
+    id: 5, start: 102, end: 122, navKey: 'rutas',
+    title: 'Paso 6 · Solicitud a Domicilio y Ruteo SIG/GIS (VRP)',
+    badge: 'LOGÍSTICA INVERSA VRP', color: '#14b8a6',
+    caption: 'Para equipos pesados o baterías hinchadas, el hogar agenda recolección a domicilio. El sistema agrupa los pedidos en Bogotá y traza la ruta más corta (VRP) para el reciclador de base.'
+  },
+  {
+    id: 6, start: 122, end: 138, navKey: 'hub',
+    title: 'Paso 7 · Eco-Hub: Triage RAEE, Borrado DoD 5220.22-M e Impresión 3D',
+    badge: 'TRIAGE + NIST / DOD + 3D', color: '#6366f1',
+    caption: 'En el Eco-Hub se clasifica el material (Aprovechable, Peligroso, Refinación), se emite el Certificado Criptográfico de Borrado Seguro DoD 5220.22-M / NIST y se imprimen bisagras/carcasas en 3D.'
+  },
+  {
+    id: 7, start: 138, end: 150, navKey: 'impacto',
+    title: 'Paso 8 · Dashboard de Impacto Ambiental y ODS en Vivo',
+    badge: 'MÉTRICAS Y ODS 8·11·12·13', color: '#10b981',
+    caption: 'El panel de Impacto consolida en tiempo real los kilogramos de RAEE desviados del Relleno Doña Juana, el CO₂ evitado, los dispositivos rescatados y el cumplimiento de los ODS.'
+  }
+];
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+
+let currentTime = 0;
+let isPlaying = true; // Auto-starts so user immediately sees the animation!
+let showSubtitles = true;
+let lastFrameTs = null;
+let isRecording = false;
+let mediaRecorder = null;
+let recordedChunks = [];
+
+const logoImg = new Image();
+logoImg.src = 'logo.jpg';
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.min(TOTAL_DURATION, Math.floor(sec)));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function getStepAt(t) {
+  return STEPS.find(s => t >= s.start && t < s.end) || STEPS[STEPS.length - 1];
+}
+
+function initStepList() {
+  const container = document.getElementById('step-list');
+  container.innerHTML = STEPS.map(st => `
+    <div id="step-card-${st.id}" onclick="seekTo(${st.start})"
+         class="step-card cursor-pointer rounded-xl p-3 bg-slate-950/70 border border-slate-800/90 hover:border-slate-700">
+      <div class="flex items-center justify-between text-[11px] mb-1">
+        <span class="font-bold px-2 py-0.5 rounded-full text-[10px]" style="background:${st.color}22;color:${st.color};border:1px solid ${st.color}55">${st.badge}</span>
+        <span class="font-mono text-slate-400">${fmtTime(st.start)} – ${fmtTime(st.end)}</span>
+      </div>
+      <div class="font-bold text-xs text-white mb-1">${st.title}</div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">${st.caption}</p>
+    </div>
+  `).join('');
+  document.getElementById('play-icon').className = 'fa-solid fa-pause';
+}
+
+/* ============================================================================
+   UTILIDADES DE DIBUJO DE INTERFAZ Y CURSOR ANIMADO
+   ============================================================================ */
+function roundRect(x, y, w, h, r = 14, fill = null, stroke = null, lw = 1.5) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function drawTextWrap(text, x, y, maxW, lh, font, color, align = 'left') {
+  ctx.save();
+  ctx.font = font;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  const words = text.split(' ');
+  let line = '';
+  let cy = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line + words[i] + ' ';
+    if (ctx.measureText(test).width > maxW && i > 0) {
+      ctx.fillText(line.trim(), x, cy);
+      line = words[i] + ' ';
+      cy += lh;
+    } else {
+      line = test;
+    }
+  }
+  if (line.trim()) ctx.fillText(line.trim(), x, cy);
+  ctx.restore();
+}
+
+// Draws the simulated App Browser Shell (Sidebar + Topbar + Content Viewport)
+function drawAppShell(activeNav, userName, userRole, coins, step, t) {
+  // Outer dark backdrop
+  const bgGrad = ctx.createLinearGradient(0, 0, 1280, 720);
+  bgGrad.addColorStop(0, '#040914');
+  bgGrad.addColorStop(1, '#091526');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 1280, 720);
+
+  // Top step banner above app window
+  roundRect(40, 14, 1200, 44, 12, 'rgba(15, 23, 42, 0.92)', step.color + '77', 1.5);
+  roundRect(50, 21, 175, 30, 8, step.color, null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 11px Inter';
+  ctx.fillStyle = '#041019';
+  ctx.fillText(step.badge, 137, 40);
+
+  ctx.textAlign = 'left';
+  ctx.font = '800 15px Inter';
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText(step.title, 240, 41);
+
+  ctx.textAlign = 'right';
+  ctx.font = '700 12px JetBrains Mono';
+  ctx.fillStyle = '#34d399';
+  ctx.fillText('● kevin-oliveros.github.io/EcoSwap', 1222, 41);
+
+  // Main App Window Frame
+  roundRect(40, 68, 1200, 536, 20, '#f1f5f9', '#334155', 2);
+
+  // Left Sidebar inside App Window
+  roundRect(40, 68, 220, 536, { tl: 20, bl: 20, tr: 0, br: 0 }, '#ffffff', '#e2e8f0', 1);
+
+  // Brand in sidebar
+  roundRect(56, 84, 36, 36, 10, '#059669', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 16px Inter';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('♻', 74, 108);
+  ctx.textAlign = 'left';
+  ctx.font = '900 16px Inter';
+  ctx.fillStyle = '#059669';
+  ctx.fillText('ECO', 100, 102);
+  ctx.fillStyle = '#0369a1';
+  ctx.fillText('SWAP', 138, 102);
+  ctx.font = '500 10px Inter';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('Economía circular RAEE', 100, 116);
+
+  // Sidebar navigation items
+  const navItems = [
+    ['inicio', '🏠  Inicio'],
+    ['mercado', '🏪  Mercado'],
+    ['escanear', '📷  Escanear con IA'],
+    ['recoleccion', '🚚  Recolección'],
+    ['trueques', '🤝  Trueques'],
+    ['billetera', '👛  Billetera'],
+    ['impresion', '🧊  Impresión 3D'],
+    ['rutas', '🗺️  Rutas GIS'],
+    ['hub', '🏭  Eco-Hub'],
+    ['impacto', '🌍  Impacto']
+  ];
+  navItems.forEach(([key, label], i) => {
+    const ny = 134 + i * 36;
+    const isAct = key === activeNav;
+    if (isAct) {
+      roundRect(52, ny, 196, 32, 10, '#ecfdf5', '#10b981', 1.5);
+    }
+    ctx.textAlign = 'left';
+    ctx.font = isAct ? '800 12.5px Inter' : '600 12px Inter';
+    ctx.fillStyle = isAct ? '#047857' : '#475569';
+    ctx.fillText(label, 66, ny + 21);
+  });
+
+  // Active user pill at bottom of sidebar
+  roundRect(52, 512, 196, 78, 12, '#f8fafc', '#e2e8f0', 1);
+  roundRect(62, 524, 34, 34, 17, '#059669', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 12px Inter';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(userName.slice(0, 2).toUpperCase(), 79, 545);
+  ctx.textAlign = 'left';
+  ctx.font = '700 12px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(userName, 104, 538);
+  ctx.font = '500 10.5px Inter';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText(userRole, 104, 554);
+  ctx.font = '700 10px Inter';
+  ctx.fillStyle = '#0284c7';
+  ctx.fillText('🎬 Video Sustentación', 66, 578);
+
+  // Top Header inside App Window
+  roundRect(260, 68, 980, 52, { tl: 0, tr: 20, bl: 0, br: 0 }, '#ffffff', '#e2e8f0', 1);
+  ctx.textAlign = 'left';
+  ctx.font = '600 12px Inter';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('📍 Bogotá · Sincronización Supabase Realtime', 284, 99);
+
+  // Cloud live badge
+  roundRect(572, 82, 118, 24, 12, '#ecfdf5', '#a7f3d0', 1);
+  ctx.fillStyle = '#10b981';
+  ctx.beginPath(); ctx.arc(586, 94, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '700 11px Inter';
+  ctx.fillStyle = '#047857';
+  ctx.fillText('En vivo · Nube', 596, 98);
+
+  // EcoCoins counter in topbar
+  roundRect(1055, 79, 165, 30, 15, '#ecfdf5', '#6ee7b7', 1.2);
+  ctx.textAlign = 'center';
+  ctx.font = '800 13px JetBrains Mono';
+  ctx.fillStyle = '#047857';
+  ctx.fillText(`🪙 ${coins} EcoCoins`, 1137, 99);
+}
+
+// Draws an animated Mouse Cursor + Click Ripple Effect
+function drawCursor(x, y, isClicking = false, label = '') {
+  ctx.save();
+  if (isClicking) {
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+    ctx.beginPath();
+    ctx.arc(x, y, 14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Pointer arrow polygon
+  ctx.translate(x, y);
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 26);
+  ctx.lineTo(7, 20);
+  ctx.lineTo(13, 31);
+  ctx.lineTo(18, 28);
+  ctx.lineTo(12, 17);
+  ctx.lineTo(20, 17);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  if (label) {
+    roundRect(22, 10, ctx.measureText(label).width + 24, 26, 8, '#0f172a', '#10b981', 1.5);
+    ctx.textAlign = 'left';
+    ctx.font = '700 11px Inter';
+    ctx.fillStyle = '#34d399';
+    ctx.fillText(label, 34, 27);
+  }
+  ctx.restore();
+}
+
+function drawCaptionBar(step, t) {
+  if (!showSubtitles) return;
+  const p = clamp((t - step.start) / (step.end - step.start), 0, 1);
+  roundRect(40, 616, 1200, 86, 16, 'rgba(9, 17, 34, 0.94)', step.color + '88', 1.5);
+  ctx.textAlign = 'left';
+  ctx.font = '800 13px Inter';
+  ctx.fillStyle = step.color;
+  ctx.fillText(`GUÍA DE DEMOSTRACIÓN · ${step.title.toUpperCase()}`, 68, 642);
+  drawTextWrap(step.caption, 68, 666, 1140, 20, '500 14.5px Inter', '#f1f5f9');
+
+  // Bottom progress bar
+  roundRect(0, 714, 1280, 6, 0, '#0f172a', null);
+  roundRect(0, 714, 1280 * (t / TOTAL_DURATION), 6, 0, step.color, null);
+}
+
+/* ============================================================================
+   8 ESCENAS DE SIMULACIÓN DE LA APP
+   ============================================================================ */
+
+// PASO 1 (0:00 - 0:18): LOGIN EN LA NUBE (SUPABASE) Y SELECCIÓN DE PERFIL
+function renderStep0(t, p, step) {
+  if (p < 0.55) {
+    // Login Screen View
+    const bg = ctx.createLinearGradient(40, 68, 1240, 604);
+    bg.addColorStop(0, '#059669');
+    bg.addColorStop(1, '#0369a1');
+    roundRect(40, 68, 1200, 536, 20, bg, '#334155', 2);
+
+    // White Login Card
+    roundRect(170, 102, 940, 468, 26, '#ffffff', null);
+    roundRect(170, 102, 430, 468, { tl: 26, bl: 26, tr: 0, br: 0 }, '#ecfdf5', null);
+
+    // Logo & Slogan on left
+    ctx.save();
+    ctx.beginPath(); ctx.arc(385, 220, 54, 0, Math.PI * 2); ctx.clip();
+    if (logoImg.complete && logoImg.naturalWidth > 0) ctx.drawImage(logoImg, 331, 166, 108, 108);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.font = '900 32px Inter';
+    ctx.fillStyle = '#059669';
+    ctx.fillText('ECO SWAP', 385, 312);
+    ctx.font = '600 13px Inter';
+    ctx.fillStyle = '#065f46';
+    ctx.fillText('"La basura de unos es el tesoro de otros"', 385, 338);
+
+    // Right side: Cloud Auth + Quick Profiles
+    ctx.textAlign = 'left';
+    ctx.font = '800 20px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('Iniciar sesión en la nube (Supabase Auth)', 635, 148);
+
+    roundRect(635, 166, 430, 38, 10, '#f8fafc', '#cbd5e1', 1.2);
+    ctx.font = '600 13px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('✉️  alejandro@ecoswap.co', 650, 190);
+
+    roundRect(635, 214, 430, 38, 10, '#f8fafc', '#cbd5e1', 1.2);
+    ctx.fillText('🔑  •••••••••••', 650, 238);
+
+    roundRect(635, 262, 430, 40, 10, '#059669', null);
+    ctx.textAlign = 'center';
+    ctx.font = '800 14px Inter';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('Entrar a mi cuenta (+Sincronización Real)', 850, 287);
+
+    // Team quick demo cards
+    ctx.textAlign = 'left';
+    ctx.font = '700 12px Inter';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('ACCESO RÁPIDO INTEGRANTES DEL PROYECTO:', 635, 330);
+
+    const profiles = [
+      ['Daniela Cubides', 'Estudiante · Chapinero', '#9333ea'],
+      ['Kevin Oliveros', 'Ing. Industrial · Teusaquillo', '#0284c7'],
+      ['Alejandro Muñoz', 'Ing. Sistemas · Suba', '#059669'],
+      ['Operador Hub Andino', 'Administrador Eco-Hub', '#475569']
+    ];
+    profiles.forEach(([nm, rl, col], i) => {
+      const py = 344 + i * 50;
+      const highlight = i === 2 && p > 0.35;
+      roundRect(635, py, 430, 42, 10, highlight ? '#ecfdf5' : '#ffffff', highlight ? '#10b981' : '#e2e8f0', highlight ? 2 : 1);
+      roundRect(646, py + 7, 28, 28, 14, col, null);
+      ctx.textAlign = 'center';
+      ctx.font = '800 11px Inter';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(nm.split(' ').map(w => w[0]).join(''), 660, py + 25);
+      ctx.textAlign = 'left';
+      ctx.font = '700 13px Inter';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(nm, 686, py + 20);
+      ctx.font = '500 11px Inter';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(rl, 686, py + 34);
+    });
+
+    const cx = lerp(980, 820, easeInOutCubic(p / 0.55));
+    const cy = lerp(180, 464, easeInOutCubic(p / 0.55));
+    drawCursor(cx, cy, p > 0.42 && p < 0.54, 'Clic: Ingresar como Alejandro Muñoz');
+  } else {
+    // Logged in Dashboard View
+    drawAppShell('inicio', 'Alejandro Muñoz', 'Estudiante Ing. Sistemas', 180, step, t);
+
+    // Green Welcome Banner
+    const g = ctx.createLinearGradient(284, 140, 1216, 260);
+    g.addColorStop(0, '#059669');
+    g.addColorStop(1, '#0369a1');
+    roundRect(284, 140, 932, 125, 20, g, null);
+    ctx.textAlign = 'left';
+    ctx.font = '900 24px Inter';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('¡Hola, Alejandro! Transformemos los RAEE de Bogotá', 312, 185);
+    ctx.font = '500 13.5px Inter';
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillText('Sesión autenticada en Supabase · Tus publicaciones y EcoCoins se sincronizan en vivo.', 312, 212);
+
+    roundRect(312, 224, 175, 30, 8, '#ffffff', null);
+    ctx.textAlign = 'center';
+    ctx.font = '800 12px Inter';
+    ctx.fillStyle = '#047857';
+    ctx.fillText('📷 Escanear RAEE con IA', 400, 244);
+
+    // 4 KPI Cards
+    const kpis = [
+      ['180', 'Tus EcoCoins', '#10b981'],
+      ['9', 'Equipos en mercado', '#0284c7'],
+      ['98%', 'Precisión Match IA', '#9333ea'],
+      ['19.9 kg', 'RAEE desviados', '#f59e0b']
+    ];
+    kpis.forEach(([val, lbl, col], i) => {
+      const kx = 284 + i * 238;
+      roundRect(kx, 282, 220, 88, 16, '#ffffff', '#e2e8f0', 1.2);
+      roundRect(kx + 16, 300, 48, 48, 12, col + '18', null);
+      ctx.textAlign = 'left';
+      ctx.font = '900 24px Inter';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(val, kx + 78, 326);
+      ctx.font = '600 12px Inter';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(lbl, kx + 78, 346);
+    });
+
+    // Matchmaking preview cards
+    ctx.font = '800 16px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('✨ Recomendado para ti por el motor de Matchmaking IA', 284, 404);
+    const recs = [
+      ['Memoria RAM 8GB DDR4', 'Kingston · Funcional', '45 EC', '98% Match con tu interés'],
+      ['Tarjeta Madre H110', 'Gigabyte · Reparable', '35 EC', '95% Match Laboratorio'],
+      ['Portátil Lenovo IdeaPad', 'Falla display · Suba', '52 EC', '92% Match Cercanía']
+    ];
+    recs.forEach(([t1, t2, ec, m], i) => {
+      const rx = 284 + i * 316;
+      roundRect(rx, 418, 300, 160, 16, '#ffffff', '#cbd5e1', 1.2);
+      roundRect(rx + 14, 432, 165, 22, 10, '#ecfdf5', '#10b981', 1);
+      ctx.textAlign = 'center';
+      ctx.font = '700 10.5px Inter';
+      ctx.fillStyle = '#047857';
+      ctx.fillText(m, rx + 96, 447);
+      ctx.textAlign = 'left';
+      ctx.font = '800 15px Inter';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(t1, rx + 16, 482);
+      ctx.font = '500 12px Inter';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(t2, rx + 16, 502);
+      ctx.font = '900 18px JetBrains Mono';
+      ctx.fillStyle = '#059669';
+      ctx.fillText(`🪙 ${ec}`, rx + 16, 548);
+    });
+
+    const subP = (p - 0.55) / 0.45;
+    drawCursor(lerp(820, 400, easeInOutCubic(subP)), lerp(464, 238, easeInOutCubic(subP)), subP > 0.8, 'Ir a Escanear con IA');
+  }
+}
+
+// PASO 2 (0:18 - 0:42): ESCÁNER CON CÁMARA EN VIVO Y VISIÓN IA (GEMINI)
+function renderStep1(t, p, step) {
+  drawAppShell('escanear', 'Alejandro Muñoz', 'Estudiante Ing. Sistemas', 180, step, t);
+
+  ctx.textAlign = 'left';
+  ctx.font = '900 22px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('📷 Escanear y Valorar RAEE con Visión IA', 284, 158);
+
+  // Left: Live Camera Viewfinder Simulation
+  roundRect(284, 174, 450, 406, 18, '#0f172a', '#10b981', 2);
+  ctx.textAlign = 'left';
+  ctx.font = '700 12px JetBrains Mono';
+  ctx.fillStyle = '#34d399';
+  ctx.fillText('● CÁMARA WEB / MÓVIL EN VIVO (1280x720)', 304, 202);
+
+  // Simulated RAM Module inside Camera Viewfinder
+  roundRect(350, 250, 318, 120, 12, '#065f46', '#10b981', 2.5);
+  // Black memory chips on PCB
+  for (let c = 0; c < 4; c++) {
+    roundRect(372 + c * 72, 274, 52, 64, 4, '#0f172a', '#34d39966', 1);
+    ctx.textAlign = 'center';
+    ctx.font = '700 9px JetBrains Mono';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('DDR4', 398 + c * 72, 310);
+  }
+  // Gold pins at bottom of RAM
+  for (let pin = 0; pin < 24; pin++) {
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(364 + pin * 12, 362, 8, 8);
+  }
+
+  // Animated Laser Scanning Line moving up and down
+  const scanY = 225 + ((Math.sin(t * 3.5) + 1) / 2) * 180;
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(310, scanY); ctx.lineTo(708, scanY); ctx.stroke();
+
+  // AI Bounding Box & Confidence Tag
+  ctx.strokeStyle = '#10b981';
+  ctx.setLineDash([8, 6]);
+  ctx.strokeRect(336, 236, 346, 148);
+  ctx.setLineDash([]);
+  roundRect(336, 210, 255, 24, 6, '#10b981', null);
+  ctx.textAlign = 'left';
+  ctx.font = '800 11px JetBrains Mono';
+  ctx.fillStyle = '#041019';
+  ctx.fillText('IA: Memoria RAM DDR4 (99.2% conf)', 344, 226);
+
+  // Camera buttons
+  roundRect(310, 518, 190, 40, 10, '#10b981', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 13px Inter';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('📸 Capturar Foto', 405, 543);
+
+  roundRect(516, 518, 190, 40, 10, '#0284c7', null);
+  ctx.fillText('🤖 Analizar con Gemini IA', 611, 543);
+
+  // Right: AI Valuation Result & Form Auto-filled
+  roundRect(756, 174, 460, 406, 18, '#ffffff', '#cbd5e1', 1.5);
+  ctx.textAlign = 'left';
+  ctx.font = '800 16px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('Resultado del Diagnóstico IA:', 780, 208);
+
+  const fields = [
+    ['Categoría detectada:', 'Memoria RAM (Aprovechable)'],
+    ['Título autocompletado:', 'Memoria RAM Kingston 8GB DDR4'],
+    ['Estado físico/lógico:', 'Funcional (Probada sin errores)'],
+    ['Peso estimado:', '0.05 kg · Huella evitada: 0.14 kg CO₂'],
+    ['Destino recomendado:', 'Mercado de Trueques / Estudiantes']
+  ];
+  fields.forEach(([k, v], i) => {
+    const fy = 226 + i * 44;
+    roundRect(780, fy, 412, 36, 8, '#f8fafc', '#e2e8f0', 1);
+    ctx.font = '600 11.5px Inter';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(k, 792, fy + 22);
+    ctx.font = '700 12px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(v, 945, fy + 22);
+  });
+
+  // EcoCoins Valuation Box
+  roundRect(780, 452, 412, 56, 12, '#ecfdf5', '#10b981', 1.8);
+  ctx.textAlign = 'left';
+  ctx.font = '800 13px Inter';
+  ctx.fillStyle = '#065f46';
+  ctx.fillText('VALORACIÓN AUTOMÁTICA:', 798, 485);
+  ctx.textAlign = 'right';
+  ctx.font = '900 24px JetBrains Mono';
+  ctx.fillStyle = '#059669';
+  ctx.fillText('+45 EcoCoins', 1172, 488);
+
+  // Publish button
+  roundRect(780, 522, 412, 42, 12, '#059669', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 14px Inter';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('✔ Publicar en el Mercado y Recibir +45 EcoCoins', 986, 548);
+
+  const cx = p < 0.5 ? lerp(405, 611, p * 2) : lerp(611, 986, (p - 0.5) * 2);
+  const cy = p < 0.5 ? 540 : lerp(540, 544, (p - 0.5) * 2);
+  drawCursor(cx, cy, Math.abs(p - 0.45) < 0.06 || p > 0.85, p < 0.5 ? 'Analizar con Visión IA' : 'Publicar RAEE');
+}
+
+// PASO 3 (0:42 - 1:02): FILTRO IA ANTI-FRAUDE (CALCETÍN RECHAZADO) + BOTÓN ADMIN BORRAR
+function renderStep2(t, p, step) {
+  drawAppShell('escanear', 'Operador Hub Andino', 'Administrador / Moderador', 500, step, t);
+
+  // Left half: What happens when someone tries to upload a SOCK ("Calcetín")
+  roundRect(284, 140, 450, 444, 18, '#ffffff', '#ef4444', 2.5);
+  roundRect(284, 140, 450, 48, { tl: 18, tr: 18, bl: 0, br: 0 }, '#fef2f2', null);
+  ctx.textAlign = 'left';
+  ctx.font = '800 15px Inter';
+  ctx.fillStyle = '#dc2626';
+  ctx.fillText('🛡️ CAPA 1: FILTRO IA ANTI-OBJETOS NO-RAEE', 304, 170);
+
+  // Simulated upload of a sock
+  roundRect(308, 204, 402, 155, 14, '#1e293b', '#ef4444', 2);
+  ctx.textAlign = 'center';
+  ctx.font = '56px Inter';
+  ctx.fillText('🧦', 509, 276);
+  ctx.font = '700 13px JetBrains Mono';
+  ctx.fillStyle = '#fca5a5';
+  ctx.fillText('Intento de subida: "Calcetín deportivo usado"', 509, 314);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillText('is_ewaste: false · Rechazo inmediato', 509, 338);
+
+  // Red Alert Banner blocking publication
+  roundRect(308, 376, 402, 186, 14, '#fef2f2', '#ef4444', 2);
+  ctx.textAlign = 'left';
+  ctx.font = '900 15px Inter';
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillText('⛔ PUBLICACIÓN BLOQUEADA POR LA IA', 326, 406);
+  drawTextWrap(
+    '“La IA detectó que la imagen muestra una prenda de vestir (calcetín) y NO corresponde a un Residuo de Aparato Eléctrico o Electrónico (RAEE). No se otorgan EcoCoins ni se permite publicar.”',
+    326, 434, 366, 20, '600 13px Inter', '#7f1d1d'
+  );
+  roundRect(326, 514, 366, 34, 8, '#dc2626', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 12px Inter';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('🔒 Prevención automática de fraude de EcoCoins', 509, 535);
+
+  // Right half: Layer 2 - Admin / Operator Delete Button in Marketplace
+  roundRect(756, 140, 460, 444, 18, '#ffffff', '#cbd5e1', 1.5);
+  roundRect(756, 140, 460, 48, { tl: 18, tr: 18, bl: 0, br: 0 }, '#f8fafc', null);
+  ctx.textAlign = 'left';
+  ctx.font = '800 15px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('🗑️ CAPA 2: CUENTA ADMIN · BORRADO CON 1 CLIC', 776, 170);
+
+  ctx.font = '500 12.5px Inter';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('El Administrador (Operador Hub) puede borrar cualquier publicación:', 776, 210);
+
+  // Simulated Card being deleted by Admin
+  const deleted = p > 0.65;
+  if (!deleted) {
+    roundRect(780, 228, 412, 210, 16, '#fff1f2', '#f43f5e', 2);
+    ctx.textAlign = 'left';
+    ctx.font = '800 16px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('Publicación de prueba / Spam detectado', 802, 264);
+    ctx.font = '500 12.5px Inter';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('Publicado hace 1 min · Descuento automático de EcoCoins', 802, 288);
+
+    // Red Trash Button in top right of card
+    roundRect(1140, 242, 38, 38, 19, '#e11d48', null);
+    ctx.textAlign = 'center';
+    ctx.font = '16px Inter';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('🗑️', 1159, 267);
+
+    // Big Delete Action Button at bottom of card
+    roundRect(802, 378, 368, 42, 10, '#e11d48', null);
+    ctx.font = '800 13px Inter';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('🗑️ Eliminar publicación (Moderación Admin)', 986, 404);
+  } else {
+    roundRect(780, 228, 412, 210, 16, '#ecfdf5', '#10b981', 2);
+    ctx.textAlign = 'center';
+    ctx.font = '44px Inter';
+    ctx.fillText('✅', 986, 304);
+    ctx.font = '800 16px Inter';
+    ctx.fillStyle = '#065f46';
+    ctx.fillText('Publicación eliminada en toda la nube', 986, 344);
+    ctx.font = '600 12.5px Inter';
+    ctx.fillStyle = '#047857';
+    ctx.fillText('Se descontaron los EcoCoins otorgados y se notificó al autor.', 986, 370);
+  }
+
+  roundRect(780, 460, 412, 102, 12, '#f8fafc', '#cbd5e1', 1);
+  drawTextWrap(
+    'Cuenta Admin lista para la sustentación:\n• Correo: operador@ecoswap.co  |  Clave: ecoswap2026\n• También disponible con 1 clic en la tarjeta "Operador Hub Andino".',
+    796, 486, 384, 20, '600 12px Inter', '#334155'
+  );
+
+  drawCursor(lerp(509, 986, easeInOutCubic(clamp(p * 1.6, 0, 1))), lerp(480, 400, easeInOutCubic(clamp(p * 1.6, 0, 1))), p > 0.55 && p < 0.68, 'Clic Admin: Eliminar publicación');
+}
+
+// PASO 4 (1:02 - 1:24): MERCADO CIRCULAR, MATCHMAKING Y PROPUESTA DE TRUEQUE
+function renderStep3(t, p, step) {
+  drawAppShell('mercado', 'Alejandro Muñoz', 'Estudiante Ing. Sistemas', 225, step, t);
+
+  ctx.textAlign = 'left';
+  ctx.font = '900 22px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('🏪 Mercado Circular & Matchmaking en Tiempo Real', 284, 158);
+
+  const items = [
+    { title: 'Memoria RAM 8GB DDR4', owner: 'Taller Don Jorge · Kennedy', coins: 45, match: '98% Match IA', col: '#10b981' },
+    { title: 'SSD 240GB SATA (Borrado NIST)', owner: 'Kevin Oliveros · Teusaquillo', coins: 50, match: '96% Match IA', col: '#0284c7' },
+    { title: 'Tablet Galaxy Tab A 8"', owner: 'Daniela Cubides · Chapinero', coins: 65, match: '93% Match IA', col: '#9333ea' }
+  ];
+
+  items.forEach((it, i) => {
+    const ix = 284 + i * 316;
+    roundRect(ix, 178, 300, 396, 18, '#ffffff', i === 0 ? '#10b981' : '#cbd5e1', i === 0 ? 2.5 : 1.2);
+    roundRect(ix, 178, 300, 128, { tl: 18, tr: 18, bl: 0, br: 0 }, '#ecfdf5', null);
+
+    // Match badge
+    roundRect(ix + 14, 192, 124, 24, 12, '#059669', null);
+    ctx.textAlign = 'center';
+    ctx.font = '800 11px Inter';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`✨ ${it.match}`, ix + 76, 208);
+
+    ctx.textAlign = 'left';
+    ctx.font = '800 17px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(it.title, ix + 18, 338);
+    ctx.font = '500 12.5px Inter';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(`👤 ${it.owner}`, ix + 18, 362);
+
+    ctx.font = '900 22px JetBrains Mono';
+    ctx.fillStyle = '#059669';
+    ctx.fillText(`🪙 ${it.coins} EcoCoins`, ix + 18, 412);
+
+    // Action buttons
+    roundRect(ix + 18, 442, 264, 42, 10, '#059669', null);
+    ctx.textAlign = 'center';
+    ctx.font = '800 13px Inter';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('⚡ Adquirir con EcoCoins', ix + 150, 468);
+
+    roundRect(ix + 18, 496, 264, 42, 10, '#f0f9ff', '#0284c7', 1.5);
+    ctx.fillStyle = '#0369a1';
+    ctx.fillText('🤝 Proponer Trueque Directo', ix + 150, 522);
+  });
+
+  // Modal overlay appearing when proposing swap / purchase
+  if (p > 0.5) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.fillRect(260, 120, 980, 484);
+    roundRect(470, 200, 560, 310, 22, '#ffffff', '#10b981', 3);
+    ctx.textAlign = 'center';
+    ctx.font = '46px Inter';
+    ctx.fillText('🤝', 750, 268);
+    ctx.font = '900 22px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('¡Match y Trueque Confirmado en Tiempo Real!', 750, 312);
+    ctx.font = '500 14px Inter';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('Memoria RAM 8GB DDR4 asignada · Transferencia de 45 EcoCoins completada.', 750, 344);
+    roundRect(560, 376, 380, 52, 12, '#ecfdf5', '#10b981', 1.5);
+    ctx.font = '800 14px JetBrains Mono';
+    ctx.fillStyle = '#047857';
+    ctx.fillText('TX-2026-9941 · Sincronizado en Supabase', 750, 408);
+  }
+
+  drawCursor(lerp(750, 434, easeInOutCubic(clamp(p * 2, 0, 1))), lerp(280, 468, easeInOutCubic(clamp(p * 2, 0, 1))), Math.abs(p - 0.48) < 0.06, 'Adquirir / Trueque');
+}
+
+// PASO 5 (1:24 - 1:42): BILLETERA ECOCOINS Y LIBRO CONTABLE
+function renderStep4(t, p, step) {
+  const animatedBal = Math.round(lerp(180, 275, p));
+  drawAppShell('billetera', 'Alejandro Muñoz', 'Estudiante Ing. Sistemas', animatedBal, step, t);
+
+  // Big Emerald Wallet Card
+  const g = ctx.createLinearGradient(284, 140, 740, 320);
+  g.addColorStop(0, '#059669');
+  g.addColorStop(1, '#0f766e');
+  roundRect(284, 140, 450, 195, 22, g, null);
+
+  ctx.textAlign = 'left';
+  ctx.font = '700 12px Inter';
+  ctx.fillStyle = '#a7f3d0';
+  ctx.fillText('SALDO DISPONIBLE · BILLETERA CIRCULAR', 312, 174);
+  ctx.font = '900 46px JetBrains Mono';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(`🪙 ${animatedBal} EC`, 312, 232);
+  ctx.font = '600 12.5px Inter';
+  ctx.fillStyle = '#ecfdf5';
+  ctx.fillText('Equivalente a ~$137.500 COP en repuestos y servicios 3D', 312, 266);
+  ctx.font = '700 12px JetBrains Mono';
+  ctx.fillStyle = '#fde68a';
+  ctx.fillText('CÓDIGO VERIFICACIÓN: ECO-ALEJAN-2026', 312, 306);
+
+  // Right of wallet: How to earn & spend
+  roundRect(756, 140, 460, 195, 22, '#ffffff', '#cbd5e1', 1.5);
+  ctx.font = '800 16px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('💡 Economía de Incentivos EcoCoins', 782, 174);
+  const rules = [
+    ['+100 EC', 'Bono automático al registrarse en Eco Swap'],
+    ['+30 a +120 EC', 'Por entregar o publicar RAEE diagnosticado con IA'],
+    ['Canje directo', 'Repuestos electrónicos, trueques e Impresión 3D']
+  ];
+  rules.forEach(([k, v], i) => {
+    const ry = 196 + i * 42;
+    roundRect(782, ry, 408, 34, 8, '#f8fafc', '#e2e8f0', 1);
+    ctx.font = '800 12px JetBrains Mono';
+    ctx.fillStyle = '#059669';
+    ctx.fillText(k, 796, ry + 22);
+    ctx.font = '500 12px Inter';
+    ctx.fillStyle = '#334155';
+    ctx.fillText(v, 916, ry + 22);
+  });
+
+  // Transaction Ledger Table
+  roundRect(284, 355, 932, 228, 18, '#ffffff', '#cbd5e1', 1.5);
+  ctx.font = '800 16px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('📜 Historial de Movimientos Sincronizados en Tiempo Real', 308, 388);
+
+  const txs = [
+    ['Bono de bienvenida Eco Swap', 'Sistema Eco Swap ➔ Alejandro Muñoz', '+100 EC', '#059669'],
+    ['Publicación SSD 240GB SATA (Certificado NIST)', 'Eco-Hub Andino ➔ Alejandro Muñoz', '+80 EC', '#059669'],
+    ['Trueque Memoria RAM 8GB DDR4', 'Alejandro Muñoz ➔ Taller Don Jorge', '-45 EC', '#e11d48'],
+    ['Entrega de Moto G7 para repuestos', 'Eco Swap IA ➔ Alejandro Muñoz', '+140 EC', '#059669']
+  ];
+  txs.forEach(([c, u, amt, col], i) => {
+    const ty = 406 + i * 40;
+    roundRect(308, ty, 884, 34, 8, i % 2 === 0 ? '#f8fafc' : '#ffffff', '#e2e8f0', 1);
+    ctx.textAlign = 'left';
+    ctx.font = '700 12.5px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(c, 322, ty + 22);
+    ctx.font = '500 12px Inter';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(u, 680, ty + 22);
+    ctx.textAlign = 'right';
+    ctx.font = '800 13px JetBrains Mono';
+    ctx.fillStyle = col;
+    ctx.fillText(amt, 1176, ty + 22);
+  });
+}
+
+// PASO 6 (1:42 - 2:02): RECOLECCIÓN DOMICILIARIA Y RUTEO SIG/GIS (VRP)
+function renderStep5(t, p, step) {
+  drawAppShell('rutas', 'Pedro Ramírez', 'Reciclador de Base · Ruteo GIS', 310, step, t);
+
+  ctx.textAlign = 'left';
+  ctx.font = '900 21px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('🗺️ Ruteo Capacitado VRP en Bogotá (QGIS / PostGIS + Leaflet)', 284, 156);
+
+  // Left: Interactive GIS Map inside the App
+  roundRect(284, 172, 580, 410, 18, '#0b1528', '#0284c7', 2);
+
+  // Map streets & localities grid
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+  ctx.lineWidth = 1;
+  for (let x = 310; x < 850; x += 45) {
+    ctx.beginPath(); ctx.moveTo(x, 172); ctx.lineTo(x, 582); ctx.stroke();
+  }
+  for (let y = 195; y < 570; y += 45) {
+    ctx.beginPath(); ctx.moveTo(284, y); ctx.lineTo(864, y); ctx.stroke();
+  }
+
+  const stops = [
+    { x: 350, y: 490, label: '1. Inicio: Eco-Hub Centro', col: '#10b981' },
+    { x: 460, y: 390, label: '2. Teusaquillo (Kevin · PC Dell)', col: '#38bdf8' },
+    { x: 540, y: 270, label: '3. Chapinero (Familia Gómez · Batería ⚠️)', col: '#ef4444' },
+    { x: 710, y: 240, label: '4. Usaquén (Eco-Hub Andino)', col: '#10b981' },
+    { x: 770, y: 420, label: '5. Suba (Alejandro · Monitor CRT)', col: '#a855f7' }
+  ];
+
+  // Glowing optimal VRP path
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  stops.forEach((s, i) => { if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+  ctx.stroke();
+
+  stops.forEach(s => {
+    ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.arc(s.x, s.y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '700 11px Inter';
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.fillText(s.label, s.x, s.y - 14);
+  });
+
+  // Animated Recycler Truck following VRP route
+  const rp = p * (stops.length - 1);
+  const idx = Math.min(stops.length - 2, Math.floor(rp));
+  const frac = rp - idx;
+  const tx = lerp(stops[idx].x, stops[idx + 1].x, frac);
+  const ty = lerp(stops[idx].y, stops[idx + 1].y, frac);
+  roundRect(tx - 18, ty - 14, 36, 24, 6, '#fbbf24', '#0f172a', 2);
+  ctx.font = '15px Inter';
+  ctx.textAlign = 'center';
+  ctx.fillText('🚚', tx, ty + 4);
+
+  // Right: Route Order Queue & One-Click Completion
+  roundRect(880, 172, 340, 410, 18, '#ffffff', '#cbd5e1', 1.5);
+  ctx.textAlign = 'left';
+  ctx.font = '800 15px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('📦 Paradas Optimizadas (VRP):', 900, 204);
+
+  const orders = [
+    ['Pedido #o1 · Usaquén', 'Tablet + Batería hinchada (☣️ Peligroso)', '+45 EC'],
+    ['Pedido #o2 · Suba', 'Monitor CRT antiguo (12 kg)', '+35 EC'],
+    ['Entrega Final', 'Descarga y pesaje en Eco-Hub Andino', 'Guía RAEE']
+  ];
+  orders.forEach(([t1, t2, rw], i) => {
+    const oy = 224 + i * 92;
+    roundRect(900, oy, 300, 78, 12, '#f8fafc', '#cbd5e1', 1.2);
+    ctx.font = '800 13px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(t1, 914, oy + 26);
+    ctx.font = '500 11.5px Inter';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(t2, 914, oy + 46);
+    ctx.font = '800 11px JetBrains Mono';
+    ctx.fillStyle = '#059669';
+    ctx.fillText(`Recompensa: ${rw}`, 914, oy + 66);
+  });
+
+  roundRect(900, 514, 300, 46, 12, '#059669', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 13px Inter';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('✔ Marcar Recolección Entregada en Hub', 1050, 542);
+
+  drawCursor(lerp(540, 1050, easeInOutCubic(p)), lerp(270, 538, easeInOutCubic(p)), p > 0.8, 'Confirmar entrega en Eco-Hub');
+}
+
+// PASO 7 (2:02 - 2:18): ECO-HUB TRIAGE + CERTIFICADO DoD 5220.22-M + IMPRESIÓN 3D
+function renderStep6(t, p, step) {
+  drawAppShell('hub', 'Operador Hub Andino', 'Gestión Eco-Hub & Impresión 3D', 500, step, t);
+
+  // Left: Triage & DoD 5220.22-M / NIST Certificate Generator
+  roundRect(284, 140, 456, 442, 18, '#ffffff', '#cbd5e1', 1.5);
+  ctx.textAlign = 'left';
+  ctx.font = '800 16px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('🏭 Triage RAEE (Fichas 5 y 6) + Borrado Seguro', 304, 172);
+
+  // Certificate Card
+  roundRect(304, 190, 416, 240, 16, '#0f172a', '#10b981', 2);
+  ctx.textAlign = 'center';
+  ctx.font = '800 14px Inter';
+  ctx.fillStyle = '#34d399';
+  ctx.fillText('🛡️ CERTIFICADO DE SANITIZACIÓN DE DATOS', 512, 222);
+  ctx.font = '700 11px JetBrains Mono';
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText('ESTÁNDAR: DoD 5220.22-M / NIST SP 800-88 Rev.1', 512, 244);
+
+  const certLines = [
+    'ID Certificado: CERT-2026-0089',
+    'Dispositivo: SSD Kingston 240GB SATA',
+    'Propietario: Kevin Oliveros (U. Central)',
+    'Método: 3 Pasadas Criptográficas + Verificación',
+    'Hash SHA-256: 8f4e2b91c0d77a3e5190f2a88c1d4e',
+    'Estado: 100% Irrecuperable · Listo para Reuso'
+  ];
+  ctx.textAlign = 'left';
+  ctx.font = '500 11.5px JetBrains Mono';
+  certLines.forEach((ln, i) => {
+    ctx.fillStyle = i === 5 ? '#34d399' : '#e2e8f0';
+    ctx.fillText(ln, 326, 274 + i * 23);
+  });
+
+  roundRect(304, 448, 416, 44, 10, '#059669', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 13px Inter';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('📜 Emitir Certificado DoD 5220.22-M al Usuario', 512, 475);
+
+  // Right: 3D Printing CAD Module inside App
+  roundRect(760, 140, 456, 442, 18, '#ffffff', '#cbd5e1', 1.5);
+  ctx.textAlign = 'left';
+  ctx.font = '800 16px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('🧊 Catálogo CAD de Impresión 3D en Eco-Hubs', 780, 172);
+
+  const parts3d = [
+    ['Bisagra reforzada Lenovo IdeaPad (.STL)', 'PETG reciclado · Rescata portátiles con tapa rota', '25 EC'],
+    ['Tapa de batería control / calculadora (.STL)', 'PLA biodegradable · Ajuste universal', '12 EC'],
+    ['Soporte bahía SSD 2.5" a 3.5" (.STL)', 'ABS reciclado · Para torres de laboratorio', '18 EC']
+  ];
+  parts3d.forEach(([nm, ds, ec], i) => {
+    const py = 192 + i * 96;
+    roundRect(780, py, 416, 82, 14, i === 0 ? '#f5f3ff' : '#f8fafc', i === 0 ? '#8b5cf6' : '#cbd5e1', 1.5);
+    ctx.textAlign = 'left';
+    ctx.font = '800 13.5px Inter';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(nm, 796, py + 28);
+    ctx.font = '500 11.5px Inter';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(ds, 796, py + 48);
+    ctx.font = '800 13px JetBrains Mono';
+    ctx.fillStyle = '#7c3aed';
+    ctx.fillText(`🪙 ${ec} · Solicitar Impresión 3D`, 796, py + 70);
+  });
+
+  roundRect(780, 492, 416, 68, 12, '#ecfdf5', '#10b981', 1.5);
+  ctx.textAlign = 'center';
+  ctx.font = '800 13px Inter';
+  ctx.fillStyle = '#065f46';
+  ctx.fillText('⚙️ Orden 3D en fabricación: Bisagra_Lenovo_v2.stl (85%)', 988, 532);
+
+  drawCursor(lerp(512, 950, easeInOutCubic(p)), lerp(475, 250, easeInOutCubic(p)), Math.abs(p - 0.3) < 0.08 || p > 0.8, 'Solicitar pieza 3D');
+}
+
+// PASO 8 (2:18 - 2:30): DASHBOARD DE IMPACTO AMBIENTAL Y ODS
+function renderStep7(t, p, step) {
+  drawAppShell('impacto', 'Daniela Cubides', 'Componente Socioambiental', 260, step, t);
+
+  ctx.textAlign = 'left';
+  ctx.font = '900 22px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('🌍 Dashboard de Impacto Ambiental, Minería Urbana y ODS', 284, 158);
+
+  const metrics = [
+    ['24.8 kg', 'RAEE desviados de Doña Juana', '#059669'],
+    ['69.4 kg', 'Emisiones de CO₂ evitadas', '#0284c7'],
+    ['100%', 'Baterías y tóners encapsulados', '#e11d48'],
+    ['4 ODS', 'ODS 8 · ODS 11 · ODS 12 · ODS 13', '#d97706']
+  ];
+  metrics.forEach(([v, l, col], i) => {
+    const mx = 284 + i * 238;
+    roundRect(mx, 176, 220, 92, 16, '#ffffff', col, 2);
+    ctx.textAlign = 'center';
+    ctx.font = '900 26px JetBrains Mono';
+    ctx.fillStyle = col;
+    ctx.fillText(v, mx + 110, 220);
+    ctx.font = '600 12px Inter';
+    ctx.fillStyle = '#475569';
+    ctx.fillText(l, mx + 110, 248);
+  });
+
+  // Animated Bar Chart of Destinations (Guía RAEE 2023)
+  roundRect(284, 286, 560, 296, 18, '#ffffff', '#cbd5e1', 1.5);
+  ctx.textAlign = 'left';
+  ctx.font = '800 15px Inter';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('📊 Distribución por Destino Circular (Guía RAEE 2023):', 308, 318);
+
+  const bars = [
+    ['Reuso / Trueque Directo (R3/R4)', 0.85, '11.2 kg', '#10b981'],
+    ['Minería Urbana (Au, Ag, Cu, Pd)', 0.68, '8.5 kg', '#0284c7'],
+    ['Downcycling / Polímeros 3D', 0.45, '4.2 kg', '#f59e0b'],
+    ['Encapsulamiento Tóxicos (Pb, Hg, Cd)', 0.25, '0.9 kg', '#ef4444']
+  ];
+  bars.forEach(([lbl, ratio, kg, col], i) => {
+    const by = 342 + i * 54;
+    ctx.textAlign = 'left';
+    ctx.font = '700 12px Inter';
+    ctx.fillStyle = '#334155';
+    ctx.fillText(lbl, 308, by);
+    ctx.textAlign = 'right';
+    ctx.font = '800 12px JetBrains Mono';
+    ctx.fillStyle = col;
+    ctx.fillText(kg, 820, by);
+    roundRect(308, by + 8, 512, 14, 7, '#f1f5f9', null);
+    roundRect(308, by + 8, 512 * ratio * easeOutCubic(p * 1.5), 14, 7, col, null);
+  });
+
+  // Right: Team & University Summary Card
+  roundRect(864, 286, 352, 296, 18, '#0f172a', '#10b981', 2);
+  ctx.textAlign = 'center';
+  ctx.font = '900 20px Inter';
+  ctx.fillStyle = '#34d399';
+  ctx.fillText('PROYECTO ECO SWAP', 1040, 326);
+  ctx.font = '600 12px Inter';
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText('UNIVERSIDAD CENTRAL · BOGOTÁ', 1040, 348);
+
+  const credits = [
+    '• Daniela Cubides · Socioambiental',
+    '• Kevin Oliveros · Ing. Industrial',
+    '• Alejandro Muñoz · Ing. de Sistemas',
+    '• Samuel Ladino · Equipo Eco Swap'
+  ];
+  ctx.textAlign = 'left';
+  ctx.font = '600 13px Inter';
+  ctx.fillStyle = '#f8fafc';
+  credits.forEach((c, i) => ctx.fillText(c, 892, 388 + i * 28));
+
+  roundRect(888, 510, 304, 48, 12, '#059669', null);
+  ctx.textAlign = 'center';
+  ctx.font = '800 12.5px JetBrains Mono';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('kevin-oliveros.github.io/EcoSwap', 1040, 539);
+}
+
+/* ============================================================================
+   LOOP DE RENDERIZADO Y CONTROLES
+   ============================================================================ */
+function renderFrame(t) {
+  const step = getStepAt(t);
+  const p = clamp((t - step.start) / (step.end - step.start), 0, 1);
+
+  switch (step.id) {
+    case 0: renderStep0(t, p, step); break;
+    case 1: renderStep1(t, p, step); break;
+    case 2: renderStep2(t, p, step); break;
+    case 3: renderStep3(t, p, step); break;
+    case 4: renderStep4(t, p, step); break;
+    case 5: renderStep5(t, p, step); break;
+    case 6: renderStep6(t, p, step); break;
+    case 7: renderStep7(t, p, step); break;
+  }
+
+  drawCaptionBar(step, t);
+}
+
+function updateUI() {
+  const step = getStepAt(currentTime);
+  document.getElementById('scrubber').value = currentTime;
+  document.getElementById('time-curr').textContent = fmtTime(currentTime);
+  document.getElementById('scene-indicator').textContent = step.title;
+
+  STEPS.forEach(s => {
+    const el = document.getElementById(`step-card-${s.id}`);
+    if (!el) return;
+    if (s.id === step.id) {
+      if (!el.classList.contains('active')) {
+        el.classList.add('active');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } else {
+      el.classList.remove('active');
+    }
+  });
+}
+
+function tick(ts) {
+  if (!lastFrameTs) lastFrameTs = ts;
+  const dt = (ts - lastFrameTs) / 1000;
+  lastFrameTs = ts;
+
+  if (isPlaying) {
+    currentTime += dt;
+    if (currentTime >= TOTAL_DURATION) {
+      currentTime = TOTAL_DURATION;
+      isPlaying = false;
+      document.getElementById('play-icon').className = 'fa-solid fa-play';
+      if (isRecording) stopExport();
+    }
+    updateUI();
+  }
+
+  renderFrame(currentTime);
+  requestAnimationFrame(tick);
+}
+
+function togglePlay() {
+  if (currentTime >= TOTAL_DURATION) currentTime = 0;
+  isPlaying = !isPlaying;
+  document.getElementById('play-icon').className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+}
+
+function restartVideo() {
+  currentTime = 0;
+  isPlaying = true;
+  document.getElementById('play-icon').className = 'fa-solid fa-pause';
+  updateUI();
+}
+
+function seekTo(sec) {
+  currentTime = clamp(Number(sec), 0, TOTAL_DURATION);
+  updateUI();
+}
+
+function onScrub(val) {
+  currentTime = clamp(Number(val), 0, TOTAL_DURATION);
+  updateUI();
+}
+
+function toggleSubs() {
+  showSubtitles = !showSubtitles;
+  document.getElementById('lbl-subs').textContent = `Guía en pantalla: ${showSubtitles ? 'ON' : 'OFF'}`;
+}
+
+function toggleFullscreen() {
+  const wrap = document.getElementById('stage-wrap');
+  if (!document.fullscreenElement) wrap.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+function startFullExport() {
+  if (isRecording) {
+    stopExport();
+    return;
+  }
+  const stream = canvas.captureStream(30);
+  const mimeCandidates = [
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm;codecs=vp9',
+    'video/webm;codecs=vp8',
+    'video/webm'
+  ];
+  const mimeType = mimeCandidates.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+  recordedChunks = [];
+  mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+
+  mediaRecorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+  };
+
+  mediaRecorder.onstop = () => {
+    const ext = (mediaRecorder.mimeType && mediaRecorder.mimeType.includes('mp4')) ? 'mp4' : 'webm';
+    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `EcoSwap_Como_Funciona_La_App.${ext}`;
+    a.click();
+    isRecording = false;
+    document.getElementById('lbl-record').textContent = 'Exportar Video App (MP4 / WebM)';
+    document.getElementById('rec-icon').className = 'fa-solid fa-download';
+  };
+
+  currentTime = 0;
+  isPlaying = true;
+  isRecording = true;
+  document.getElementById('play-icon').className = 'fa-solid fa-pause';
+  document.getElementById('lbl-record').textContent = 'Detener y Guardar Video Ahora';
+  document.getElementById('rec-icon').className = 'fa-solid fa-stop animate-pulse';
+  mediaRecorder.start(500);
+}
+
+function stopExport() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+}
+
+initStepList();
+updateUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
