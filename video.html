@@ -47,11 +47,59 @@
       <button id="btn-subs" onclick="toggleSubs()" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-600/30 transition">
         <i class="fa-solid fa-closed-captioning"></i> <span id="lbl-subs">Subtítulos en video: ON</span>
       </button>
-      <button id="btn-record" onclick="startFullExport()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-rose-600/25 transition">
+      <button id="btn-record" onclick="openExportModal()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-rose-600/25 transition">
         <i class="fa-solid fa-download" id="rec-icon"></i> <span id="lbl-record">Exportar Video (MP4 / WebM)</span>
       </button>
     </div>
   </header>
+
+  <!-- MODAL DE EXPORTACIÓN CON BARRA DE PROGRESO EN VIVO -->
+  <div id="export-modal" class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-white flex items-center gap-2">
+          <i class="fa-solid fa-film text-emerald-400"></i> Exportar Video a tu Computador
+        </h3>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed" id="export-desc">
+        Elige cómo deseas renderizar y descargar el archivo de video (<code class="text-emerald-400">.mp4</code> / <code class="text-sky-400">.webm</code>):
+      </p>
+
+      <!-- Opciones antes de iniciar -->
+      <div id="export-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="startFullExport(5)" class="p-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/60 text-left transition">
+          <div class="font-extrabold text-sm text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt"></i> Render Rápido Turbo (5x)
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1">Recorre las 10 escenas completas en <strong>60 segundos</strong> y descarga el archivo automáticamente.</p>
+        </button>
+        <button onclick="startFullExport(1)" class="p-4 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/60 text-left transition">
+          <div class="font-extrabold text-sm text-sky-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-clock"></i> Duración Exacta (5:00 min)
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1">Graba a velocidad 1x sincronizado al segundo con el guion de Daniela, Kevin y Alejandro.</p>
+        </button>
+      </div>
+
+      <!-- Barra de progreso durante la grabación -->
+      <div id="export-progress-box" class="hidden space-y-3 pt-2">
+        <div class="flex justify-between text-xs font-mono">
+          <span id="export-status-txt" class="text-emerald-400 font-bold">● Renderizando cuadros HD...</span>
+          <span id="export-pct-txt" class="text-white font-bold">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+          <div id="export-bar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-[11px] text-slate-400">Puedes guardar en cualquier momento:</span>
+          <button onclick="stopExport()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar y Descargar Ya
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 grid lg:grid-cols-12 gap-5 p-4 lg:p-6 max-w-[1640px] w-full mx-auto items-start">
@@ -212,15 +260,52 @@ const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 
 let currentTime = 0;
-let isPlaying = false;
+let isPlaying = true;
+let playbackSpeed = 1;
 let showSubtitles = true;
 let lastFrameTs = null;
 let isRecording = false;
 let mediaRecorder = null;
 let recordedChunks = [];
 
-const logoImg = new Image();
-logoImg.src = 'logo.jpg';
+function drawVectorEcoLogo(cx, cy, r, t = 0) {
+  ctx.save();
+  const g = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, r * 0.1, cx, cy, r);
+  g.addColorStop(0, '#ecfdf5');
+  g.addColorStop(0.7, '#d1fae5');
+  g.addColorStop(1, '#a7f3d0');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#10b981';
+  ctx.stroke();
+
+  // Rotating 3 circular arrows + circuit nodes inside
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 3; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI * 2) / 3 + t * 0.35);
+    ctx.strokeStyle = i === 0 ? '#059669' : i === 1 ? '#0284c7' : '#10b981';
+    ctx.lineWidth = r * 0.14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.56, -0.45, 0.95);
+    ctx.stroke();
+    // Circuit trace dot
+    ctx.fillStyle = '#047857';
+    ctx.beginPath();
+    ctx.arc(r * 0.56, 0, r * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.font = `900 ${Math.round(r * 0.34)}px Inter`;
+  ctx.fillStyle = '#065f46';
+  ctx.textAlign = 'center';
+  ctx.fillText('♻', 0, r * 0.12);
+  ctx.restore();
+}
 
 // Partículas ambientales dinámicas
 const PARTICLES = Array.from({ length: 65 }, (_, i) => ({
@@ -481,18 +566,8 @@ function scene0(t, p) {
     ctx.restore();
   }
 
-  // Logo in center
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, 70, 0, Math.PI * 2);
-  ctx.clip();
-  if (logoImg.complete && logoImg.naturalWidth > 0) {
-    ctx.drawImage(logoImg, cx - 70, cy - 70, 140, 140);
-  } else {
-    ctx.fillStyle = '#065f46';
-    ctx.fillRect(cx - 70, cy - 70, 140, 140);
-  }
-  ctx.restore();
+  // Vector Logo in center (100% origin-clean for video export)
+  drawVectorEcoLogo(cx, cy, 70, t);
 
   ctx.textAlign = 'center';
   ctx.font = '900 44px Inter';
@@ -1579,15 +1654,10 @@ function scene9(t, p) {
   // Center Hero Banner
   roundRect(80, 96, 1120, 250, 28, 'rgba(15, 23, 42, 0.90)', '#10b981', 2.5);
 
-  // Logo on left of hero
+  // Logo on left of hero (100% origin-clean for video export)
   const cx = 220, cy = 221;
   glowCircle(cx, cy, 76, '#10b98133', 30);
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, 68, 0, Math.PI * 2); ctx.clip();
-  if (logoImg.complete && logoImg.naturalWidth > 0) {
-    ctx.drawImage(logoImg, cx - 68, cy - 68, 136, 136);
-  }
-  ctx.restore();
+  drawVectorEcoLogo(cx, cy, 68, t);
 
   ctx.textAlign = 'left';
   ctx.font = '900 42px Inter';
@@ -1692,10 +1762,18 @@ function tick(ts) {
   lastFrameTs = ts;
 
   if (isPlaying) {
-    currentTime += dt;
+    currentTime += dt * playbackSpeed;
+    if (isRecording) {
+      const pct = Math.min(100, Math.round((currentTime / TOTAL_DURATION) * 100));
+      const bar = document.getElementById('export-bar');
+      const pctTxt = document.getElementById('export-pct-txt');
+      if (bar) bar.style.width = pct + '%';
+      if (pctTxt) pctTxt.textContent = pct + '%';
+    }
     if (currentTime >= TOTAL_DURATION) {
       currentTime = TOTAL_DURATION;
       isPlaying = false;
+      playbackSpeed = 1;
       document.getElementById('play-icon').className = 'fa-solid fa-play';
       if (isRecording) stopExport();
     }
@@ -1717,6 +1795,7 @@ function togglePlay() {
 
 function restartVideo() {
   currentTime = 0;
+  playbackSpeed = 1;
   isPlaying = true;
   document.getElementById('play-icon').className = 'fa-solid fa-pause';
   updateUI();
@@ -1743,47 +1822,87 @@ function toggleFullscreen() {
   else document.exitFullscreen().catch(() => {});
 }
 
-function startFullExport() {
+function openExportModal() {
   if (isRecording) {
     stopExport();
     return;
   }
-  const stream = canvas.captureStream(30);
-  const mimeCandidates = [
-    'video/mp4;codecs=avc1',
-    'video/mp4',
-    'video/webm;codecs=vp9',
-    'video/webm;codecs=vp8',
-    'video/webm'
-  ];
-  const mimeType = mimeCandidates.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-  recordedChunks = [];
-  mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+  document.getElementById('export-modal').classList.remove('hidden');
+  document.getElementById('export-choices').classList.remove('hidden');
+  document.getElementById('export-progress-box').classList.add('hidden');
+}
 
-  mediaRecorder.ondataavailable = e => {
-    if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-  };
+function closeExportModal() {
+  if (isRecording) stopExport();
+  document.getElementById('export-modal').classList.add('hidden');
+}
 
-  mediaRecorder.onstop = () => {
-    const ext = (mediaRecorder.mimeType && mediaRecorder.mimeType.includes('mp4')) ? 'mp4' : 'webm';
-    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `EcoSwap_Sustentacion_5min_SinVoz.${ext}`;
-    a.click();
-    isRecording = false;
-    document.getElementById('lbl-record').textContent = 'Exportar Video (MP4 / WebM)';
-    document.getElementById('rec-icon').className = 'fa-solid fa-download';
-  };
+function startFullExport(speed = 5) {
+  try {
+    renderFrame(0);
+    const stream = canvas.captureStream(30);
+    const mimeCandidates = [
+      'video/mp4;codecs=avc1.42E01E',
+      'video/mp4;codecs=avc1',
+      'video/mp4',
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm'
+    ];
+    let rec = null;
+    for (const m of mimeCandidates) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) {
+        try {
+          rec = new MediaRecorder(stream, { mimeType: m, videoBitsPerSecond: 5000000 });
+          break;
+        } catch (e) {}
+      }
+    }
+    if (!rec) rec = new MediaRecorder(stream);
+    mediaRecorder = rec;
+    recordedChunks = [];
 
-  currentTime = 0;
-  isPlaying = true;
-  isRecording = true;
-  document.getElementById('play-icon').className = 'fa-solid fa-pause';
-  document.getElementById('lbl-record').textContent = 'Detener y Guardar Video Ahora';
-  document.getElementById('rec-icon').className = 'fa-solid fa-stop animate-pulse';
-  mediaRecorder.start(500);
+    mediaRecorder.ondataavailable = e => {
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      const mType = (mediaRecorder && mediaRecorder.mimeType) ? mediaRecorder.mimeType : 'video/webm';
+      const ext = mType.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(recordedChunks, { type: mType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = `EcoSwap_Sustentacion_5min.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 2000);
+
+      isRecording = false;
+      playbackSpeed = 1;
+      document.getElementById('lbl-record').textContent = 'Exportar Video (MP4 / WebM)';
+      document.getElementById('rec-icon').className = 'fa-solid fa-download';
+      document.getElementById('export-modal').classList.add('hidden');
+    };
+
+    document.getElementById('export-choices').classList.add('hidden');
+    document.getElementById('export-progress-box').classList.remove('hidden');
+
+    currentTime = 0;
+    playbackSpeed = speed;
+    isPlaying = true;
+    isRecording = true;
+    document.getElementById('play-icon').className = 'fa-solid fa-pause';
+    document.getElementById('lbl-record').textContent = 'Detener y Descargar Ya';
+    document.getElementById('rec-icon').className = 'fa-solid fa-stop animate-pulse';
+    mediaRecorder.start(250);
+  } catch (err) {
+    alert('Error al iniciar exportación: ' + err.message);
+  }
 }
 
 function stopExport() {
@@ -1793,6 +1912,7 @@ function stopExport() {
 }
 
 initScriptList();
+document.getElementById('play-icon').className = 'fa-solid fa-pause';
 updateUI();
 requestAnimationFrame(tick);
 </script>
