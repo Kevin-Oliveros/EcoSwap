@@ -1,12 +1,12 @@
-const CACHE_NAME = 'ecoswap-pwa-v8';
+const CACHE_NAME = 'ecoswap-pwa-v9';
 const ASSETS = [
   './',
   './index.html',
   './video.html',
   './demo.html',
   './voices-data.js',
-  './styles.css?v=7',
-  './app.js?v=7',
+  './styles.css?v=9',
+  './app.js?v=9',
   './logo.jpg',
   './manifest.json'
 ];
@@ -28,16 +28,19 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (url.hostname.includes('supabase.co') || url.hostname.includes('googleapis.com') || event.request.method !== 'GET') {
+  // Only intercept same-origin GET requests so external CDNs (Tailwind, FontAwesome, Leaflet, Supabase) never fail or cache opaque errors
+  if (url.origin !== self.location.origin || event.request.method !== 'GET') {
     return;
   }
   event.respondWith(
     fetch(event.request)
       .then(res => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => cached || Response.error()))
   );
 });
