@@ -234,15 +234,15 @@ function seed(persist = true) {
   db = {
     seq: 1000, items: [], orders: [], offers: [], txs: [], certs: [], prints: [], notifs: [], quiz: {},
     users: [
-      { id: 'u0', name: 'Eco Swap', role: 'sistema', loc: 'Chapinero', coins: 100000, interests: [] },
-      { id: 'u1', name: 'Familia Gómez', role: 'familia', loc: 'Usaquén', coins: 300, interests: ['celular', 'tablet', 'perifericos', 'monitor'] },
-      { id: 'u2', name: 'Taller Don Jorge', role: 'tecnico', loc: 'Kennedy', coins: 800, interests: ['placa', 'fuente', 'disco', 'ram', 'laptop'] },
-      { id: 'u3', name: 'Kevin Oliveros', role: 'estudiante', loc: 'Teusaquillo', coins: 450, interests: ['ram', 'disco', 'placa', 'fuente'] },
-      { id: 'u6', name: 'Alejandro Muñoz', role: 'estudiante', loc: 'Suba', coins: 380, interests: ['laptop', 'monitor', 'ram'] },
-      { id: 'u7', name: 'Daniela Cubides', role: 'estudiante', loc: 'Engativá', coins: 520, interests: ['celular', 'tablet', 'placa'] },
-      { id: 'u8', name: 'Samuel Ladino', role: 'estudiante', loc: 'Fontibón', coins: 410, interests: ['perifericos', 'monitor', 'disco'] },
-      { id: 'u4', name: 'Pedro Ramírez', role: 'reciclador', loc: 'Engativá', coins: 120, interests: [] },
-      { id: 'u5', name: 'Operador Hub Andino', role: 'operador', loc: 'Chapinero', coins: 0, interests: [], hub: 'h1' }
+      { id: 'u0', email: 'sistema@ecoswap.co', name: 'Eco Swap', role: 'sistema', loc: 'Chapinero', coins: 100000, interests: [] },
+      { id: 'u1', email: 'familia@ecoswap.co', name: 'Familia Gómez', role: 'familia', loc: 'Usaquén', coins: 300, interests: ['celular', 'tablet', 'perifericos', 'monitor'] },
+      { id: 'u2', email: 'taller@ecoswap.co', name: 'Taller Don Jorge', role: 'tecnico', loc: 'Kennedy', coins: 800, interests: ['placa', 'fuente', 'disco', 'ram', 'laptop'] },
+      { id: 'u3', email: 'kevin@ecoswap.co', name: 'Kevin Oliveros', role: 'estudiante', loc: 'Teusaquillo', coins: 450, interests: ['ram', 'disco', 'placa', 'fuente'] },
+      { id: 'u6', email: 'alejandro@ecoswap.co', name: 'Alejandro Muñoz', role: 'estudiante', loc: 'Suba', coins: 380, interests: ['laptop', 'monitor', 'ram'] },
+      { id: 'u7', email: 'daniela@ecoswap.co', name: 'Daniela Cubides', role: 'estudiante', loc: 'Engativá', coins: 520, interests: ['celular', 'tablet', 'placa'] },
+      { id: 'u8', email: 'samuel@ecoswap.co', name: 'Samuel Ladino', role: 'estudiante', loc: 'Fontibón', coins: 410, interests: ['perifericos', 'monitor', 'disco'] },
+      { id: 'u4', email: 'reciclador@ecoswap.co', name: 'Pedro Ramírez', role: 'reciclador', loc: 'Engativá', coins: 120, interests: [] },
+      { id: 'u5', email: 'operador@ecoswap.co', name: 'Operador Hub Andino', role: 'operador', loc: 'Chapinero', coins: 0, interests: [], hub: 'h1' }
     ]
   };
   const mk = (owner, cat, title, brand, year, cond, status, extra = {}) => {
@@ -356,12 +356,21 @@ async function resolveProfileForAuthUser(authUser, extraMeta = {}) {
 async function boot() {
   try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch (e) { db = null; }
   if (!db || !db.users) seed(false);
+  // Asegurar que los correos base estén presentes en la caché local
+  const emailMap = { u1: 'familia@ecoswap.co', u2: 'taller@ecoswap.co', u3: 'kevin@ecoswap.co', u4: 'reciclador@ecoswap.co', u5: 'operador@ecoswap.co', u6: 'alejandro@ecoswap.co', u7: 'daniela@ecoswap.co', u8: 'samuel@ecoswap.co' };
+  db.users.forEach(u => { if (!u.email && emailMap[u.id]) u.email = emailMap[u.id]; });
+
+  session = localStorage.getItem(SESSION_KEY);
+  if (session && !db.users.find(u => u.id === session)) session = null;
+  render();
 
   if (sb) {
     try {
-      const { data: row } = await sb.from('ecoswap_state').select('data').eq('id', 'main').maybeSingle();
+      const { data: row, error: stErr } = await sb.from('ecoswap_state').select('data').eq('id', 'main').maybeSingle();
+      if (stErr) throw stErr;
       if (row && row.data && row.data.users) {
         db = row.data;
+        db.users.forEach(u => { if (!u.email && emailMap[u.id]) u.email = emailMap[u.id]; });
         try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
       } else {
         seed(true);
@@ -375,24 +384,53 @@ async function boot() {
           session = u.id;
           localStorage.setItem(SESSION_KEY, u.id);
         }
-      } else {
-        session = null;
-        localStorage.removeItem(SESSION_KEY);
       }
+      render();
     } catch (e) {
-      session = localStorage.getItem(SESSION_KEY);
-      if (session && !db.users.find(u => u.id === session)) session = null;
+      setSyncBadge('offline');
+      // Reintentar conexión automáticamente cada 8 segundos si la base de datos se está reactivando
+      setTimeout(retryCloudSync, 8000);
     }
-  } else {
-    session = localStorage.getItem(SESSION_KEY);
-    if (session && !db.users.find(u => u.id === session)) session = null;
   }
-  render();
+}
+
+async function retryCloudSync() {
+  if (!sb) return;
+  try {
+    const { data: row, error } = await sb.from('ecoswap_state').select('data').eq('id', 'main').maybeSingle();
+    if (error) throw error;
+    if (row && row.data && row.data.users) {
+      db = row.data;
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    } else {
+      await sb.from('ecoswap_state').upsert({ id: 'main', data: db, updated_at: new Date().toISOString() });
+    }
+    setSyncBadge('online');
+    subscribeRealtime();
+  } catch (e) {
+    setTimeout(retryCloudSync, 8000);
+  }
 }
 
 function setAuthMode(m) {
   authMode = m;
   render();
+}
+
+async function quickAccess(uid) {
+  const localUser = db.users.find(u => u.id === uid);
+  if (!localUser) return;
+  session = localUser.id;
+  localStorage.setItem(SESSION_KEY, localUser.id);
+  view = navFor(localUser.role)[0][0];
+  render();
+  toast(`¡Bienvenido, ${localUser.name}!`, 'ok');
+  if (sb && localUser.email) {
+    try {
+      await sb.auth.signInWithPassword({ email: localUser.email, password: 'ecoswap2026' });
+      setSyncBadge('online');
+    } catch (e) {}
+  }
 }
 
 async function handleSignIn(e) {
@@ -402,23 +440,49 @@ async function handleSignIn(e) {
   const email = (f.get('email') || '').trim().toLowerCase();
   const password = f.get('password') || '';
   if (!email || !password) return;
-  if (!sb) return toast('No hay conexión con el servidor de autenticación', 'err');
   authLoading = true;
   const btn = $('#auth-submit-btn');
   if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Iniciando sesión…'; }
   try {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      toast(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos' : error.message, 'err');
+    if (sb) {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (!error && data && data.user) {
+        const u = await resolveProfileForAuthUser(data.user);
+        session = u.id;
+        localStorage.setItem(SESSION_KEY, u.id);
+        view = navFor(u.role)[0][0];
+        save();
+        render();
+        toast(`¡Bienvenido, ${u.name}!`, 'ok');
+        return;
+      }
+      if (error && error.message === 'Invalid login credentials') {
+        toast('Correo o contraseña incorrectos', 'err');
+        return;
+      }
+    }
+    // Respaldo instantáneo si la base de datos en la nube aún está despertando
+    const localMatch = db.users.find(u => (u.email && u.email.toLowerCase() === email) || u.name.toLowerCase() === email.split('@')[0]);
+    if (localMatch) {
+      session = localMatch.id;
+      localStorage.setItem(SESSION_KEY, localMatch.id);
+      view = navFor(localMatch.role)[0][0];
+      render();
+      toast(`¡Bienvenido, ${localMatch.name}!`, 'ok');
       return;
     }
-    const u = await resolveProfileForAuthUser(data.user);
-    session = u.id;
-    localStorage.setItem(SESSION_KEY, u.id);
-    view = navFor(u.role)[0][0];
-    save();
-    render();
-    toast(`¡Bienvenido, ${u.name}!`, 'ok');
+    toast('No se encontró la cuenta. Puedes usar Acceso Rápido o Crear cuenta.', 'warn');
+  } catch (err) {
+    const localMatch = db.users.find(u => (u.email && u.email.toLowerCase() === email) || u.name.toLowerCase() === email.split('@')[0]);
+    if (localMatch) {
+      session = localMatch.id;
+      localStorage.setItem(SESSION_KEY, localMatch.id);
+      view = navFor(localMatch.role)[0][0];
+      render();
+      toast(`¡Bienvenido, ${localMatch.name}!`, 'ok');
+      return;
+    }
+    toast('Iniciando en modo local mientras termina de despertar la nube', 'warn');
   } finally {
     authLoading = false;
     if ($('#auth-submit-btn')) { $('#auth-submit-btn').disabled = false; $('#auth-submit-btn').innerHTML = '<i class="fa-solid fa-right-to-bracket"></i>Iniciar sesión'; }
@@ -439,26 +503,50 @@ async function register(e) {
   if (!name || !email || password.length < 6) {
     return toast('Completa todos los campos (contraseña mínimo 6 caracteres)', 'warn');
   }
-  if (!sb) return toast('No hay conexión con el servidor', 'err');
   authLoading = true;
   const btn = $('#auth-submit-btn');
   if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Creando cuenta…'; }
   try {
-    const { data, error } = await sb.auth.signUp({
-      email,
-      password,
-      options: { data: { name, role, loc, hub: hubSel, interests } }
-    });
-    if (error) {
-      toast(error.message.includes('already registered') ? 'Este correo ya está registrado. Inicia sesión.' : error.message, 'err');
-      return;
+    if (sb) {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { name, role, loc, hub: hubSel, interests } }
+      });
+      if (!error && data && data.user) {
+        let authUser = data.user;
+        if (!data.session) {
+          const signRes = await sb.auth.signInWithPassword({ email, password });
+          if (signRes.data && signRes.data.user) authUser = signRes.data.user;
+        }
+        const u = await resolveProfileForAuthUser(authUser, { name, role, loc, hub: hubSel, interests });
+        session = u.id;
+        localStorage.setItem(SESSION_KEY, u.id);
+        view = navFor(u.role)[0][0];
+        save();
+        render();
+        toast(`¡Cuenta creada! Recibiste +100 EcoCoins de bienvenida, ${u.name}`, 'ok');
+        return;
+      }
+      if (error && error.message && error.message.includes('already registered')) {
+        toast('Este correo ya está registrado. Inicia sesión.', 'err');
+        return;
+      }
     }
-    let authUser = data.user;
-    if (!data.session) {
-      const signRes = await sb.auth.signInWithPassword({ email, password });
-      if (signRes.data && signRes.data.user) authUser = signRes.data.user;
-    }
-    const u = await resolveProfileForAuthUser(authUser, { name, role, loc, hub: hubSel, interests });
+    // Respaldo instantáneo si la nube está despertando
+    const u = { id: nid('u'), email, name, role, loc, coins: 0, interests, hub: hubSel || undefined };
+    db.users.push(u);
+    addTx(SYS, u.id, 100, 'Bono de bienvenida');
+    session = u.id;
+    localStorage.setItem(SESSION_KEY, u.id);
+    view = navFor(u.role)[0][0];
+    save();
+    render();
+    toast(`¡Cuenta creada! Recibiste +100 EcoCoins de bienvenida, ${u.name}`, 'ok');
+  } catch (err) {
+    const u = { id: nid('u'), email, name, role, loc, coins: 0, interests, hub: hubSel || undefined };
+    db.users.push(u);
+    addTx(SYS, u.id, 100, 'Bono de bienvenida');
     session = u.id;
     localStorage.setItem(SESSION_KEY, u.id);
     view = navFor(u.role)[0][0];
@@ -662,7 +750,21 @@ function loginView() {
             </div>
             <button id="auth-submit-btn" class="btn btn-primary w-full py-3"><i class="fa-solid fa-right-to-bracket"></i>Iniciar sesión</button>
           </form>
-          <p class="text-xs text-center text-slate-500 mt-6">¿Aún no tienes cuenta? <button type="button" onclick="setAuthMode('register')" class="text-emerald-700 font-bold hover:underline">Regístrate gratis (+100 EcoCoins)</button></p>
+          <div class="mt-5 pt-4 border-t border-slate-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Ingreso rápido del equipo (1 clic)</p>
+            <div class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1">
+              ${db.users.filter(u => u.id !== SYS).map(u => `
+                <button type="button" onclick="quickAccess('${u.id}')" class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition">
+                  ${avatar(u, 'w-7 h-7 text-[10px]')}
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-xs text-slate-800 truncate">${esc(u.name)}</div>
+                    <div class="text-[10px] text-slate-500 truncate">${ROLES[u.role].n}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <p class="text-xs text-center text-slate-500 mt-4">¿Aún no tienes cuenta? <button type="button" onclick="setAuthMode('register')" class="text-emerald-700 font-bold hover:underline">Regístrate gratis (+100 EcoCoins)</button></p>
         ` : `
           <h2 class="text-2xl font-extrabold mb-1">Crear cuenta en Eco Swap</h2>
           <p class="text-sm text-slate-500 mb-4">Únete al ecosistema de economía circular y recibe 🪙 100 EcoCoins.</p>
